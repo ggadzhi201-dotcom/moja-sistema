@@ -261,7 +261,7 @@ nav button.active{ text-shadow:0 1px 2px #075b3b }
 <div class="card"><h2>Задачи</h2><div class="muted small">Задачи на выбранный день.</div><div id="taskPageList"></div><div class="row" style="margin-top:10px"><input id="taskPageInput" placeholder="Новая задача"><button class="task-priority-toggle" id="taskPagePriorityToggle" type="button" aria-pressed="false" title="Пометить задачу как важную">⚑</button><button class="primary" id="addTaskPage">+</button></div></div>
 </section>
 <section class="page" id="notes">
-<div class="card"><h2>Заметки</h2><input class="field" id="noteTitle" placeholder="Заголовок заметки"><textarea class="note" id="noteText" placeholder="Запиши важную мысль..." style="margin-top:8px"></textarea><button class="primary full" id="addNote" style="margin-top:8px">Сохранить заметку</button><div class="section-title">Мои заметки</div><div id="notesList"></div></div>
+<div class="card"><h2>Заметки</h2><input class="field" id="noteTitle" placeholder="Заголовок заметки"><textarea class="note" id="noteText" placeholder="Запиши важную мысль..." style="margin-top:8px"></textarea><div class="row" style="margin-top:8px"><button class="secondary full" id="voiceNote" type="button">🎙 Начать диктовку</button></div><div class="muted small" id="voiceNoteStatus" role="status" aria-live="polite" style="margin-top:5px">Голосовой ввод работает в поддерживаемом браузере.</div><button class="primary full" id="addNote" style="margin-top:8px">Сохранить заметку</button><div class="section-title">Мои заметки</div><div id="notesList"></div></div>
 </section>
 <section class="page" id="settings">
 <div class="card"><h2>Настройки и данные</h2><div class="muted small">Резервная копия помогает перенести данные на другой телефон или восстановить их.</div><button class="secondary full" id="settingsExport" style="margin-top:12px">Экспортировать данные</button><button class="secondary full" id="settingsImport" style="margin-top:8px">Импортировать данные</button><div class="section-title">О приложении</div><div class="muted small">Мои дела · версия 1.2</div></div>
@@ -394,6 +394,55 @@ $('addTask').onclick=()=>{let n=$('taskInput').value.trim();if(!n)return;data.ta
 $('taskInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('addTask').click()});
 $('addTaskPage').onclick=()=>{let n=$('taskPageInput').value.trim();if(!n)return;data.tasks[today()]??=[];data.tasks[today()].push({name:n,done:false,important:$('taskPagePriorityToggle').classList.contains('active')});$('taskPageInput').value='';resetTaskPriority('taskPagePriorityToggle');save()};
 $('taskPageInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('addTaskPage').click()});
+// Голосовая диктовка заметок через Web Speech API браузера.
+let noteRecognition=null, noteVoiceActive=false;
+const voiceButton=$('voiceNote'), voiceStatus=$('voiceNoteStatus');
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SpeechRecognition){
+ voiceButton.disabled=true;
+ voiceButton.textContent='Голосовой ввод недоступен';
+ voiceStatus.textContent='Открой приложение в Google Chrome на Android, чтобы проверить поддержку диктовки.';
+}else{
+ voiceButton.onclick=()=>{
+  if(noteVoiceActive){noteRecognition&&noteRecognition.stop();return;}
+  noteRecognition=new SpeechRecognition();
+  noteRecognition.lang='ru-RU';
+  noteRecognition.continuous=true;
+  noteRecognition.interimResults=true;
+  noteVoiceActive=true;
+  voiceButton.textContent='■ Остановить диктовку';
+  voiceStatus.textContent='Слушаю… Говори по-русски.';
+  noteRecognition.onresult=event=>{
+   let finalText='',interimText='';
+   for(let i=event.resultIndex;i<event.results.length;i++){
+    const phrase=event.results[i][0].transcript;
+    if(event.results[i].isFinal)finalText+=phrase;
+    else interimText+=phrase;
+   }
+   if(finalText){
+    const area=$('noteText');
+    const before=area.value.trimEnd();
+    area.value=before+(before?' ':'')+finalText.trim();
+    area.dispatchEvent(new Event('input',{bubbles:true}));
+   }
+   voiceStatus.textContent=interimText?'Распознаю: '+interimText:'Текст добавлен. Можешь продолжать говорить.';
+  };
+  noteRecognition.onerror=event=>{
+   const messages={ 'not-allowed':'Разреши доступ к микрофону в браузере.','audio-capture':'Микрофон не найден.','no-speech':'Речь не обнаружена. Попробуй ещё раз.','network':'Ошибка соединения при распознавании речи.' };
+   voiceStatus.textContent=messages[event.error]||'Ошибка голосового ввода: '+event.error;
+  };
+  noteRecognition.onend=()=>{
+   noteVoiceActive=false;
+   voiceButton.textContent='🎙 Начать диктовку';
+   if(voiceStatus.textContent==='Слушаю… Говори по-русски.')voiceStatus.textContent='Диктовка остановлена.';
+  };
+  try{noteRecognition.start();}catch(error){
+   noteVoiceActive=false;
+   voiceButton.textContent='🎙 Начать диктовку';
+   voiceStatus.textContent='Не удалось запустить микрофон. Попробуй ещё раз.';
+  }
+ };
+}
 $('addNote').onclick=()=>{let title=$('noteTitle').value.trim(),text=$('noteText').value.trim();if(!title&&!text)return alert('Добавь заголовок или текст заметки');data.notes.push({title,text,date:today()});$('noteTitle').value='';$('noteText').value='';save()};
 $('settingsExport').onclick=()=>$('exportData').click();
 $('settingsImport').onclick=()=>$('importData').click();
