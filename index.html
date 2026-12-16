@@ -414,7 +414,7 @@ if(!SpeechRecognition){
   noteVoiceActive=true;
   voiceButton.textContent='■ Остановить диктовку';
   voiceStatus.textContent='Слушаю… Говори по-русски.';
-  noteRecognition.onstart=()=>{noteVoiceStartedAt=Date.now();voiceTimer.textContent='00:00';updateVoiceTimer();stopVoiceTimer();noteVoiceTimer=setInterval(updateVoiceTimer,250)};
+  noteRecognition.onstart=()=>{noteVoiceStartedAt=Date.now();voiceTimer.style.color='#000';voiceTimer.textContent='00:00';updateVoiceTimer();stopVoiceTimer();noteVoiceTimer=setInterval(updateVoiceTimer,250)};
   noteRecognition.onresult=event=>{
    let finalText='',interimText='';
    for(let i=event.resultIndex;i<event.results.length;i++){
