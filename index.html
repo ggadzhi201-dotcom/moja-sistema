@@ -124,6 +124,17 @@ body:has(#home.active) #datePicker::-webkit-calendar-picker-indicator{filter:bri
 #home .home-info-card{background:linear-gradient(145deg,#286fc0,#174f91)!important}
 #home .home-info-card .home-value{color:#fff}
 
+
+/* Жирное начертание элементов главного экрана; блок общего прогресса не меняем. */
+body:has(#home.active) header,
+body:has(#home.active) .date-row,
+body:has(#home.active) nav button,
+#home .home-section-title,
+#home .card:not(.home-overview){font-weight:700}
+#home .card:not(.home-overview) input,
+#home .card:not(.home-overview) textarea,
+#home .card:not(.home-overview) button{font-weight:700}
+
 </style>
 </head>
 <body>
