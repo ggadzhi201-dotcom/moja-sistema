@@ -291,6 +291,21 @@ nav button.active{ text-shadow:0 1px 2px #075b3b }
  </div>
 </div>
 <script>
+/* Временная диагностика ошибок запуска приложения. */
+(function(){
+ function showStartupError(message,source,line,column){
+  let box=document.getElementById('startupErrorPanel');
+  if(!box){
+   box=document.createElement('div');
+   box.id='startupErrorPanel';
+   box.style.cssText='position:fixed;inset:12px 12px auto;z-index:2147483647;background:#a7192d;color:#fff;padding:16px;border:2px solid #fff;border-radius:12px;font:14px/1.45 system-ui;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 8px 30px #0008';
+   document.body.appendChild(box);
+  }
+  box.textContent='ОШИБКА ЗАПУСКА МОЕЙ СИСТЕМЫ\\n'+String(message||'Неизвестная ошибка')+'\\n'+(source||'')+' '+(line||'')+':'+(column||'');
+ }
+ window.addEventListener('error',function(e){showStartupError(e.message,e.filename,e.lineno,e.colno)});
+ window.addEventListener('unhandledrejection',function(e){showStartupError(e.reason&&e.reason.stack||e.reason||'Ошибка Promise')});
+})();
 const $=id=>document.getElementById(id);
 const today=()=> $('datePicker').value || new Date().toISOString().slice(0,10);
 const defaults=[
