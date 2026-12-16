@@ -176,11 +176,9 @@ function render(){
  const allTotal=data.habits.length+prayerNames.length+tasksForDay.length;
  let done=habitsDone,p=data.habits.length?Math.round(done/data.habits.length*100):0;
  let overall=Math.round(allDone/Math.max(1,allTotal)*100);
- $('dailyPct').textContent=overall+'%';$('dailyCount').textContent=\`\${allDone} из \${allTotal}\`;
+ $('dailyPct').textContent=overall+'%';$('dailyCount').textContent=`${allDone} из ${allTotal}`;
  $('dailyBar').style.width=overall+'%';
  $('dailyMessage').textContent=overall===100?'Все запланированные пункты выполнены. Отличная работа!':overall>=50?'Хороший темп. Продолжай.':'Двигайся постепенно, шаг за шагом.';
- $('weekPct').textContent=rangePct(7)+'%';$('monthPct').textContent=rangePct(30)+'%';
- $('dailyPct').textContent=p+'%';$('dailyCount').textContent=`${done} из ${data.habits.length}`;$('dailyBar').style.width=p+'%';$('dailyMessage').textContent=p===100?'Все привычки выполнены. Отличная работа!':p>=50?'Хороший темп. Продолжай.':'Начни с одного полезного действия.';
  $('weekPct').textContent=rangePct(7)+'%';$('monthPct').textContent=rangePct(30)+'%';
  $('habitList').innerHTML=data.habits.map(h=>habitHTML(h)+`<div style="text-align:right"><button class="danger" data-delhabit="${h.id}">Удалить</button></div>`).join('')||'<div class="empty">Пока нет привычек.</div>';
  $('homeHabits').innerHTML=data.habits.map(habitHTML).join('')||'<div class="empty">Добавь первую привычку.</div>';bindChecks($('habitList'));bindChecks($('homeHabits'));
@@ -188,7 +186,7 @@ function render(){
  const tasks=data.tasks[today()]||[];$('homeTasks').innerHTML=tasks.map((t,i)=>`<div class="task ${t.done?'done':''}"><input class="check" type="checkbox" data-task="${i}" ${t.done?'checked':''}><span>${esc(t.name)}</span><button class="danger" data-deltask="${i}">×</button></div>`).join('')||'<div class="empty">Добавь главную задачу дня.</div>';
  $('homeTasks').querySelectorAll('[data-task]').forEach(e=>e.onchange=()=>{data.tasks[today()][e.dataset.task].done=e.checked;save()});$('homeTasks').querySelectorAll('[data-deltask]').forEach(e=>e.onclick=()=>{data.tasks[today()].splice(+e.dataset.deltask,1);save()});
  $('prayerList').innerHTML=prayerNames.map(n=>`<div class="habit"><div class="habit-info"><b>${n}</b></div><input class="check" type="checkbox" data-prayer="${n}" ${(data.prayers[today()]||{})[n]?'checked':''}></div>`).join('');
- $('homePrayers').innerHTML=prayerNames.map(n=>\`<div class="habit"><div class="habit-info"><b>\${n}</b></div><input class="check" type="checkbox" data-home-prayer="\${n}" \${(data.prayers[today()]||{})[n]?'checked':''}></div>\`).join('');
+ $('homePrayers').innerHTML=prayerNames.map(n=>`<div class="habit"><div class="habit-info"><b>${n}</b></div><input class="check" type="checkbox" data-home-prayer="${n}" ${(data.prayers[today()]||{})[n]?'checked':''}></div>`).join('');
  $('homePrayers').querySelectorAll('[data-home-prayer]').forEach(e=>e.onchange=()=>{data.prayers[today()]??={};data.prayers[today()][e.dataset.homePrayer]=e.checked;save()});
  $('prayerList').querySelectorAll('[data-prayer]').forEach(e=>e.onchange=()=>{data.prayers[today()]??={};data.prayers[today()][e.dataset.prayer]=e.checked;save()});
  renderSpiritual();
@@ -205,12 +203,12 @@ function render(){
  const todaysStudies=data.studies.filter(x=>x.date===today());
  const studyMinutes=todaysStudies.reduce((sum,x)=>sum+(Number(x.minutes)||0),0);
  $('homeLearningTime').textContent=studyMinutes+' мин';
- $('homeLearningDetail').textContent=todaysStudies.length?(\`Занятий: \${todaysStudies.length} · \${todaysStudies[todaysStudies.length-1].topic}\`):'Занятий пока нет';
+ $('homeLearningDetail').textContent=todaysStudies.length?(`Занятий: ${todaysStudies.length} · ${todaysStudies[todaysStudies.length-1].topic}`):'Занятий пока нет';
  const todaysWorkouts=data.workouts.filter(x=>x.date===today());
  const workoutMinutes=todaysWorkouts.reduce((sum,x)=>sum+(Number(x.minutes)||0),0);
  $('homeActivityTime').textContent=workoutMinutes+' мин';
- $('homeActivityDetail').textContent=todaysWorkouts.length?(\`Записей: \${todaysWorkouts.length} · \${todaysWorkouts.map(x=>x.name).join(', ')}\`):'Тренировок пока нет';
- $('homeGoals').innerHTML=data.goals.slice(0,3).map(g=>\`<div class="goal"><div class="goal-top"><b>\${esc(g.name)}</b><span class="pill">\${g.progress}%</span></div><div class="progress"><span style="width:\${Math.max(0,Math.min(100,Number(g.progress)||0))}%"></span></div></div>\`).join('')||'<div class="empty">Добавь первую цель в разделе «Цели».</div>';
+ $('homeActivityDetail').textContent=todaysWorkouts.length?(`Записей: ${todaysWorkouts.length} · ${todaysWorkouts.map(x=>x.name).join(', ')}`):'Тренировок пока нет';
+ $('homeGoals').innerHTML=data.goals.slice(0,3).map(g=>`<div class="goal"><div class="goal-top"><b>${esc(g.name)}</b><span class="pill">${g.progress}%</span></div><div class="progress"><span style="width:${Math.max(0,Math.min(100,Number(g.progress)||0))}%"></span></div></div>`).join('')||'<div class="empty">Добавь первую цель в разделе «Цели».</div>';
  $('dayReview').value=data.dayReviews[today()]||'';
  $('dayReviewStatus').textContent=data.dayReviews[today()]?'Итог за этот день сохранён.':'';
  $('goalList').innerHTML=data.goals.map((g,i)=>`<div class="goal"><div class="goal-top"><b>${esc(g.name)}</b><span class="pill">${g.progress}%</span></div><input type="range" min="0" max="100" value="${g.progress}" data-goal="${i}"><div class="muted small">Годовая цель</div><button class="danger" data-delgoal="${i}">Удалить</button></div>`).join('')||'<div class="empty">Добавь первую годовую цель.</div>';
