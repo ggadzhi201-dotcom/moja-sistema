@@ -335,7 +335,7 @@ function renderSpiritual(){
   if(data.spiritualCategories.some(c=>c.id!==cat.id&&c.name.toLowerCase()===clean.toLowerCase()))return alert('Такая категория уже существует.');
   cat.name=clean;save();
  });
- $('spiritualList').querySelectorAll('[data-delsp]').forEach(btn=>btn.onclick=()=>{
+ $('spiritualList').querySelectorAll('[data-delsp]').forEach(btn=>btn.onclick=async()=>{
   const cat=data.spiritualCategories.find(c=>c.id===btn.dataset.delsp);if(!cat)return;
   if(!await confirmDelete())return;
   Object.values(data.spiritual||{}).forEach(entries=>{if(entries)delete entries[cat.id]});
