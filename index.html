@@ -189,6 +189,18 @@ nav button.active{color:#fff!important}
 .delete-confirm-actions button{min-width:92px;border:2px solid #fff;border-radius:12px;background:#fff;color:#b51f2d;padding:11px 18px;font:inherit;font-size:18px;font-weight:800}
 .delete-confirm-actions button:last-child{background:transparent;color:#fff}
 
+
+/* Круговой индикатор общего прогресса дня. */
+.home-overview-main{display:flex;align-items:center;gap:18px;margin-top:12px}
+.home-ring{position:relative;width:116px;height:116px;flex:none}
+.home-ring svg{display:block;width:100%;height:100%;overflow:visible}
+.home-ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;color:#fff}
+.home-ring-center .big{font-size:27px;line-height:1.15;color:#fff}
+.home-ring-center small{font-size:9px;letter-spacing:1.2px;color:#e1f1e8}
+.home-overview-info{display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-width:0}
+.home-overview-info .muted{color:#e1f1e8}
+@media(max-width:370px){.home-ring{width:100px;height:100px}.home-overview-main{gap:13px}}
+
 </style>
 </head>
 <body>
@@ -196,7 +208,7 @@ nav button.active{color:#fff!important}
 <main>
 <div class="date-row"><div><div class="muted small">МОЙ ДЕНЬ</div><b id="todayLabel">Сегодня</b></div><input id="datePicker" type="date"></div>
 <section class="page active" id="home">
-<div class="card home-overview"><div class="muted small">ОБЩИЙ ПРОГРЕСС ДНЯ</div><div class="row" style="justify-content:space-between;align-items:end"><div class="big" id="dailyPct">0%</div><span class="pill" id="dailyCount">0 из 0</span></div><div class="progress"><span id="dailyBar"></span></div><div class="muted small" id="dailyMessage">Начни с одного полезного действия.</div><div class="grid home-mini-stats" style="margin-top:14px"><div class="stat"><b id="weekPct">0%</b><small>Привычки · 7 дней</small></div><div class="stat"><b id="monthPct">0%</b><small>Привычки · 30 дней</small></div></div></div>
+<div class="card home-overview"><div class="muted small">ОБЩИЙ ПРОГРЕСС ДНЯ</div><div class="home-overview-main"><div class="home-ring"><svg viewBox="0 0 100 100" role="img" aria-label="Круговой индикатор прогресса"><circle cx="50" cy="50" r="40" fill="none" stroke="#ffffff45" stroke-width="8"/><circle id="dailyRing" cx="50" cy="50" r="40" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-dasharray="251.327" stroke-dashoffset="251.327" transform="rotate(-90 50 50)"/></svg><div class="home-ring-center"><div class="big" id="dailyPct">0%</div><small>ГОТОВО</small></div></div><div class="home-overview-info"><span class="pill" id="dailyCount">0 из 0</span><div class="muted small" id="dailyMessage">Начни с одного полезного действия.</div></div></div><div class="grid home-mini-stats" style="margin-top:14px"><div class="stat"><b id="weekPct">0%</b><small>Привычки · 7 дней</small></div><div class="stat"><b id="monthPct">0%</b><small>Привычки · 30 дней</small></div></div></div>
 <div class="home-section-title">ПЛАН НА ДЕНЬ</div><div class="card"><div class="home-card-heading"><h2>Главные задачи</h2><span class="muted small">Сегодня</span></div><div id="homeTasks"></div><div class="row" style="margin-top:10px"><input id="taskInput" placeholder="Добавить задачу"><button class="primary" id="addTask">+</button></div></div><div class="home-section-title">ДУХОВНАЯ ПРАКТИКА</div><div class="card"><div class="home-card-heading"><h2>Пять молитв</h2><span class="muted small">Отметки за выбранный день</span></div><div id="homePrayers"></div></div>
 <div class="card"><div class="home-card-heading"><h2>Привычки</h2><span class="muted small">Ежедневные действия</span></div><div id="homeHabits"></div></div>
 <div class="home-section-title">АКТИВНОСТЬ</div><div class="grid home-info-grid"><div class="card home-info-card"><h2>Активность</h2><div class="home-value" id="homeActivityTime">0 мин</div><div class="muted small" id="homeActivityDetail">Тренировок пока нет</div></div></div>
@@ -341,7 +353,7 @@ function render(){
  let done=habitsDone,p=data.habits.length?Math.round(done/data.habits.length*100):0;
  let overall=Math.round(allDone/Math.max(1,allTotal)*100);
  $('dailyPct').textContent=overall+'%';$('dailyCount').textContent=`${allDone} из ${allTotal}`;
- $('dailyBar').style.width=overall+'%';
+ $('dailyRing').style.strokeDashoffset=(251.327*(1-overall/100)).toFixed(3);
  $('dailyMessage').textContent=overall===100?'Все запланированные пункты выполнены. Отличная работа!':overall>=50?'Хороший темп. Продолжай.':'Двигайся постепенно, шаг за шагом.';
  $('weekPct').textContent=rangePct(7)+'%';$('monthPct').textContent=rangePct(30)+'%';
  $('habitList').innerHTML=data.habits.map(h=>habitHTML(h)+`<div style="text-align:right"><button class="danger" data-delhabit="${h.id}">Удалить</button></div>`).join('')||'<div class="empty">Пока нет привычек.</div>';
