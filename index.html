@@ -180,6 +180,15 @@ nav button.active{color:#fff!important}
 #datePicker{background:#df5961!important;color:#fff!important;border:1px solid #c9434b!important;font-weight:700!important;accent-color:#df5961}
 #datePicker::-webkit-calendar-picker-indicator{filter:brightness(0) invert(1)}
 
+
+/* Красное окно подтверждения удаления. */
+.delete-confirm{display:none;position:fixed;inset:0;z-index:1000;background:#0009;align-items:center;justify-content:center;padding:22px}
+.delete-confirm.open{display:flex}
+.delete-confirm-box{width:min(100%,390px);background:#c93643;color:#fff;border:2px solid #a91f2d;border-radius:20px;padding:26px 20px;box-shadow:0 18px 55px #0006;text-align:center;font-size:21px}
+.delete-confirm-actions{display:flex;justify-content:center;gap:18px;margin-top:25px}
+.delete-confirm-actions button{min-width:92px;border:2px solid #fff;border-radius:12px;background:#fff;color:#b51f2d;padding:11px 18px;font:inherit;font-size:18px;font-weight:800}
+.delete-confirm-actions button:last-child{background:transparent;color:#fff}
+
 </style>
 </head>
 <body>
@@ -250,6 +259,12 @@ nav button.active{color:#fff!important}
 <button data-open-page="notes">✎　Заметки</button>
 <button data-open-page="settings">⚙　Настройки</button>
 </div>
+<div id="deleteConfirm" class="delete-confirm" aria-hidden="true">
+ <div class="delete-confirm-box" role="dialog" aria-modal="true" aria-labelledby="deleteConfirmTitle">
+  <div id="deleteConfirmTitle">Подтвердить удаление</div>
+  <div class="delete-confirm-actions"><button id="deleteConfirmYes" type="button">Да</button><button id="deleteConfirmNo" type="button">Нет</button></div>
+ </div>
+</div>
 <script>
 const $=id=>document.getElementById(id);
 const today=()=> $('datePicker').value || new Date().toISOString().slice(0,10);
@@ -275,6 +290,16 @@ Object.keys(data.spiritual||{}).forEach(date=>{
  });
  data.spiritual[date]=converted;
 });
+function confirmDelete(){
+ return new Promise(resolve=>{
+  const modal=$('deleteConfirm');
+  const yes=$('deleteConfirmYes'),no=$('deleteConfirmNo');
+  const finish=value=>{modal.classList.remove('open');modal.setAttribute('aria-hidden','true');yes.onclick=null;no.onclick=null;modal.onclick=null;resolve(value)};
+  yes.onclick=()=>finish(true);no.onclick=()=>finish(false);
+  modal.onclick=e=>{if(e.target===modal)finish(false)};
+  modal.classList.add('open');modal.setAttribute('aria-hidden','false');
+ });
+}
 function save(){localStorage.setItem('my-system-data',JSON.stringify(data));render()}
 $('datePicker').value=new Date().toISOString().slice(0,10);
 $('datePicker').addEventListener('change',()=>{ $('todayLabel').textContent=new Date(today()+'T12:00:00').toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});render()});
@@ -300,7 +325,7 @@ function renderSpiritual(){
  });
  $('spiritualList').querySelectorAll('[data-delsp]').forEach(btn=>btn.onclick=()=>{
   const cat=data.spiritualCategories.find(c=>c.id===btn.dataset.delsp);if(!cat)return;
-  if(!confirm(`Удалить категорию «${cat.name}»? Её история будет сохранена в архиве.`))return;
+  if(!await confirmDelete())return;
   Object.values(data.spiritual||{}).forEach(entries=>{if(entries)delete entries[cat.id]});
   data.spiritualCategories=data.spiritualCategories.filter(c=>c.id!==cat.id);save();
  });
@@ -321,9 +346,9 @@ function render(){
  $('weekPct').textContent=rangePct(7)+'%';$('monthPct').textContent=rangePct(30)+'%';
  $('habitList').innerHTML=data.habits.map(h=>habitHTML(h)+`<div style="text-align:right"><button class="danger" data-delhabit="${h.id}">Удалить</button></div>`).join('')||'<div class="empty">Пока нет привычек.</div>';
  $('homeHabits').innerHTML=data.habits.map(habitHTML).join('')||'<div class="empty">Добавь первую привычку.</div>';bindChecks($('habitList'));bindChecks($('homeHabits'));
- document.querySelectorAll('[data-delhabit]').forEach(b=>b.onclick=()=>{if(confirm('Удалить привычку?')){data.habits=data.habits.filter(h=>h.id!=b.dataset.delhabit);save()}});
+ document.querySelectorAll('[data-delhabit]').forEach(b=>b.onclick=async()=>{if(await confirmDelete()){data.habits=data.habits.filter(h=>h.id!=b.dataset.delhabit);save()}});
  const tasks=data.tasks[today()]||[];$('homeTasks').innerHTML=tasks.map((t,i)=>`<div class="task ${t.done?'done':''}"><input class="check" type="checkbox" data-task="${i}" ${t.done?'checked':''}><span>${esc(t.name)}</span><button class="danger" data-deltask="${i}">×</button></div>`).join('')||'<div class="empty">Добавь главную задачу дня.</div>';
- $('homeTasks').querySelectorAll('[data-task]').forEach(e=>e.onchange=()=>{data.tasks[today()][e.dataset.task].done=e.checked;save()});$('homeTasks').querySelectorAll('[data-deltask]').forEach(e=>e.onclick=()=>{data.tasks[today()].splice(+e.dataset.deltask,1);save()});
+ $('homeTasks').querySelectorAll('[data-task]').forEach(e=>e.onchange=()=>{data.tasks[today()][e.dataset.task].done=e.checked;save()});$('homeTasks').querySelectorAll('[data-deltask]').forEach(e=>e.onclick=async()=>{if(await confirmDelete()){data.tasks[today()].splice(+e.dataset.deltask,1);save()}});
  $('prayerList').innerHTML=prayerNames.map(n=>`<div class="habit"><div class="habit-info"><b>${n}</b></div><input class="check" type="checkbox" data-prayer="${n}" ${(data.prayers[today()]||{})[n]?'checked':''}></div>`).join('');
  $('homePrayers').innerHTML=prayerNames.map(n=>`<div class="habit"><div class="habit-info"><b>${n}</b></div><input class="check" type="checkbox" data-home-prayer="${n}" ${(data.prayers[today()]||{})[n]?'checked':''}></div>`).join('');
  $('homePrayers').querySelectorAll('[data-home-prayer]').forEach(e=>e.onchange=()=>{data.prayers[today()]??={};data.prayers[today()][e.dataset.homePrayer]=e.checked;save()});
@@ -332,9 +357,9 @@ function render(){
  let ym=today().slice(0,7),inc=0,exp=0;data.money.filter(x=>x.date.startsWith(ym)).forEach(x=>x.type==='income'?inc+=x.amount:exp+=x.amount);$('incomeTotal').textContent=inc.toLocaleString('ru-RU')+' ₽';$('expenseTotal').textContent=exp.toLocaleString('ru-RU')+' ₽';
  $('taskPageList').innerHTML=(data.tasks[today()]||[]).map((t,i)=>`<div class="task ${t.done?'done':''}"><input class="check" type="checkbox" data-task-page="${i}" ${t.done?'checked':''}><span>${esc(t.name)}</span><button class="danger" data-delete-task-page="${i}">×</button></div>`).join('')||'<div class="empty">На этот день задач пока нет.</div>';
  $('taskPageList').querySelectorAll('[data-task-page]').forEach(e=>e.onchange=()=>{data.tasks[today()][+e.dataset.taskPage].done=e.checked;save()});
- $('taskPageList').querySelectorAll('[data-delete-task-page]').forEach(e=>e.onclick=()=>{data.tasks[today()].splice(+e.dataset.deleteTaskPage,1);save()});
+ $('taskPageList').querySelectorAll('[data-delete-task-page]').forEach(e=>e.onclick=async()=>{if(await confirmDelete()){data.tasks[today()].splice(+e.dataset.deleteTaskPage,1);save()}});
  $('notesList').innerHTML=data.notes.slice().reverse().map((n,i)=>`<div class="goal"><b>${esc(n.title||'Без названия')}</b><div class="muted small">${esc(n.date||'')}</div><div style="white-space:pre-wrap;margin-top:7px">${esc(n.text)}</div><button class="danger" data-delete-note="${data.notes.length-1-i}">Удалить</button></div>`).join('')||'<div class="empty">Заметок пока нет.</div>';
- $('notesList').querySelectorAll('[data-delete-note]').forEach(e=>e.onclick=()=>{data.notes.splice(+e.dataset.deleteNote,1);save()});
+ $('notesList').querySelectorAll('[data-delete-note]').forEach(e=>e.onclick=async()=>{if(await confirmDelete()){data.notes.splice(+e.dataset.deleteNote,1);save()}});
  $('moneyList').innerHTML=data.money.slice().reverse().slice(0,12).map(x=>`<div class="task"><span>${esc(x.note||'Операция')} <small class="muted">${x.date}</small></span><b style="color:${x.type==='income'?'var(--green)':'var(--red)'}">${x.type==='income'?'+':'−'}${x.amount.toLocaleString('ru-RU')} ₽</b></div>`).join('')||'<div class="empty">Операций пока нет.</div>';
  $('workoutList').innerHTML=data.workouts.filter(x=>x.date===today()).map(x=>`<div class="task"><span>${esc(x.name)}</span><b>${Number(x.minutes)>0?`${x.minutes} мин`:Number(x.quantity)>0?`Количество: ${x.quantity}`:''}</b></div>`).join('')||'<div class="empty">Активность ещё не записана.</div>';
  let hn=data.health[today()]||{};$('mood').value=hn.mood||'';$('healthNote').value=hn.note||'';
@@ -349,7 +374,7 @@ function render(){
  $('dayReview').value=data.dayReviews[today()]||'';
  $('dayReviewStatus').textContent=data.dayReviews[today()]?'Итог за этот день сохранён.':'';
  $('goalList').innerHTML=data.goals.map((g,i)=>`<div class="goal"><div class="goal-top"><b>${esc(g.name)}</b><span class="pill">${g.progress}%</span></div><input type="range" min="0" max="100" value="${g.progress}" data-goal="${i}"><div class="muted small">Годовая цель</div><button class="danger" data-delgoal="${i}">Удалить</button></div>`).join('')||'<div class="empty">Добавь первую годовую цель.</div>';
- $('goalList').querySelectorAll('[data-goal]').forEach(e=>e.oninput=()=>{data.goals[+e.dataset.goal].progress=+e.value;localStorage.setItem('my-system-data',JSON.stringify(data));e.parentElement.querySelector('.pill').textContent=e.value+'%'});$('goalList').querySelectorAll('[data-delgoal]').forEach(e=>e.onclick=()=>{data.goals.splice(+e.dataset.delgoal,1);save()});
+ $('goalList').querySelectorAll('[data-goal]').forEach(e=>e.oninput=()=>{data.goals[+e.dataset.goal].progress=+e.value;localStorage.setItem('my-system-data',JSON.stringify(data));e.parentElement.querySelector('.pill').textContent=e.value+'%'});$('goalList').querySelectorAll('[data-delgoal]').forEach(e=>e.onclick=async()=>{if(await confirmDelete()){data.goals.splice(+e.dataset.delgoal,1);save()}});
  $('statToday').textContent=pctFor(today())+'%';$('stat7').textContent=rangePct(7)+'%';$('stat30').textContent=rangePct(30)+'%';$('statDone').textContent=Object.values(data.checks).reduce((a,x)=>a+Object.values(x).filter(Boolean).length,0);
  $('history7').innerHTML=Array.from({length:7},(_,i)=>{let d=new Date(today()+'T12:00:00');d.setDate(d.getDate()-i);let k=d.toISOString().slice(0,10),v=pctFor(k);return `<div class="task"><span>${d.toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'short'})}</span><b>${v}%</b></div>`}).join('');
 }
