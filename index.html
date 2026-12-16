@@ -310,7 +310,9 @@ if(!Array.isArray(data.spiritualCategories)||!data.spiritualCategories.length){
 delete data.spiritualArchive;
 if(!Array.isArray(data.notes))data.notes=[];
 if(!Array.isArray(data.noteFolders))data.noteFolders=[];
-data.notes.forEach(n=>{if(!Object.prototype.hasOwnProperty.call(n,'folderId'))n.folderId=null;});
+let generalFolder=data.noteFolders.find(f=>f.name&&f.name.toLocaleLowerCase()==='общее');
+if(!generalFolder){generalFolder={id:'folder-general',name:'Общее'};data.noteFolders.unshift(generalFolder);}
+data.notes.forEach(n=>{if(!n.folderId||!data.noteFolders.some(f=>f.id===n.folderId))n.folderId=generalFolder.id;});
 let noteFilter='all';
 if(!Array.isArray(data.books))data.books=[];
 if(!data.dayReviews||typeof data.dayReviews!=='object')data.dayReviews={};
@@ -373,12 +375,11 @@ function render(){
  $('taskPageList').querySelectorAll('[data-task-page]').forEach(e=>e.onchange=()=>{data.tasks[today()][+e.dataset.taskPage].done=e.checked;save()});
  $('taskPageList').querySelectorAll('[data-delete-task-page]').forEach(e=>e.onclick=async()=>{if(await confirmDelete()){data.tasks[today()].splice(+e.dataset.deleteTaskPage,1);save()}});
  const filter=$('noteFilter');
- const folderOptions='<option value="">Без папки</option>'+data.noteFolders.map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('');
+ const folderOptions=data.noteFolders.map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('');
  $('noteNewFolder').innerHTML=folderOptions;
- filter.innerHTML='<option value="all">Все заметки ('+data.notes.length+')</option><option value="">Без папки ('+data.notes.filter(n=>!n.folderId).length+')</option>'+data.noteFolders.map(f=>`<option value="${esc(f.id)}">${esc(f.name)} (${data.notes.filter(n=>n.folderId===f.id).length})</option>`).join('');
+ filter.innerHTML='<option value="all">Все заметки ('+data.notes.length+')</option>'+data.noteFolders.map(f=>`<option value="${esc(f.id)}">${esc(f.name)} ('+data.notes.filter(n=>n.folderId===f.id).length+')</option>`).join('');
  filter.value=noteFilter;
- const visibleNotes=data.notes.map((n,i)=>({n,i})).filter(x=>noteFilter==='all'||(noteFilter===''?!x.n.folderId:x.n.folderId===noteFilter)).reverse();
- $('notesList').innerHTML=visibleNotes.map(({n,i})=>`<div class="goal"><b>${esc(n.title||'Без названия')}</b><div class="muted small">${esc(n.date||'')} · ${esc(data.noteFolders.find(f=>f.id===n.folderId)?.name||'Без папки')}</div><div style="white-space:pre-wrap;margin-top:7px">${esc(n.text||'')}</div><div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="secondary" data-edit-note="${i}" type="button">Изменить</button><select class="field" data-move-note="${i}" style="flex:1;min-width:120px">${folderOptions}</select><button class="danger" data-delete-note="${i}" type="button">Удалить</button></div></div>`).join('')||'<div class="empty">В этой папке пока нет заметок.</div>';
+ const visibleNotes=data.notes.map((n,i)=>({n,i})).filter(x=>noteFilter==='all'||x.n.folderId===noteFilter).reverse(); $('notesList').innerHTML=visibleNotes.map(({n,i})=>`<div class="goal"><b>${esc(n.title||'Без названия')}</b><div class="muted small">${esc(n.date||'')} · ${esc(data.noteFolders.find(f=>f.id===n.folderId)?.name||'Общее')}</div><div style="white-space:pre-wrap;margin-top:7px">${esc(n.text||'')}</div><div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="secondary" data-edit-note="${i}" type="button">Изменить</button><select class="field" data-move-note="${i}" style="flex:1;min-width:120px">${folderOptions}</select><button class="danger" data-delete-note="${i}" type="button">Удалить</button></div></div>`).join('')||'<div class="empty">В этой папке пока нет заметок.</div>';
  $('notesList').querySelectorAll('[data-move-note]').forEach(e=>{e.value=data.notes[+e.dataset.moveNote].folderId||'';e.onchange=()=>{data.notes[+e.dataset.moveNote].folderId=e.value||null;save()}});
  $('notesList').querySelectorAll('[data-edit-note]').forEach(e=>e.onclick=()=>{const n=data.notes[+e.dataset.editNote];const title=prompt('Заголовок заметки:',n.title||'');if(title===null)return;const body=prompt('Текст заметки:',n.text||'');if(body===null)return;n.title=title.trim();n.text=body;save()});
  $('notesList').querySelectorAll('[data-delete-note]').forEach(e=>e.onclick=async()=>{if(await confirmDelete()){data.notes.splice(+e.dataset.deleteNote,1);save()}});
@@ -461,12 +462,12 @@ if(!SpeechRecognition){
   }
  };
 }
-$('addNote').onclick=()=>{let title=$('noteTitle').value.trim(),text=$('noteText').value.trim();if(!title&&!text)return alert('Добавь заголовок или текст заметки');data.notes.push({title,text,date:today(),folderId:$('noteNewFolder').value||null});$('noteTitle').value='';$('noteText').value='';save()};
+$('addNote').onclick=()=>{let title=$('noteTitle').value.trim(),text=$('noteText').value.trim();if(!title&&!text)return alert('Добавь заголовок или текст заметки');data.notes.push({title,text,date:today(),folderId:$('noteNewFolder').value||data.noteFolders[0].id});$('noteTitle').value='';$('noteText').value='';save()};
 $('noteFilter').onchange=e=>{noteFilter=e.target.value;render()};
 $('addNoteFolder').onclick=()=>{const name=$('noteFolderName').value.trim();if(!name)return alert('Введи название папки');if(data.noteFolders.some(f=>f.name.toLocaleLowerCase()===name.toLocaleLowerCase()))return alert('Такая папка уже существует');const id='folder-'+Date.now();data.noteFolders.push({id,name});$('noteFolderName').value='';noteFilter=id;save()};
 $('noteFolderName').addEventListener('keydown',e=>{if(e.key==='Enter')$('addNoteFolder').click()});
 $('renameNoteFolder').onclick=()=>{const id=$('noteFilter').value;if(!id||id==='all')return alert('Сначала выбери папку, которую нужно переименовать');const folder=data.noteFolders.find(f=>f.id===id);if(!folder)return;const name=prompt('Новое название папки:',folder.name);if(name===null)return;const clean=name.trim();if(!clean)return alert('Название не может быть пустым');if(data.noteFolders.some(f=>f.id!==id&&f.name.toLocaleLowerCase()===clean.toLocaleLowerCase()))return alert('Такая папка уже существует');folder.name=clean;save()};
-$('deleteNoteFolder').onclick=async()=>{const id=$('noteFilter').value;if(!id||id==='all')return alert('Сначала выбери папку, которую нужно удалить');const folder=data.noteFolders.find(f=>f.id===id);if(!folder)return;$('deleteConfirmTitle').textContent=folder.name;const approved=await confirmDelete();$('deleteConfirmTitle').textContent='Подтвердить удаление';if(!approved)return;data.notes.forEach(n=>{if(n.folderId===id)n.folderId=null});data.noteFolders=data.noteFolders.filter(f=>f.id!==id);noteFilter='all';save()};
+$('deleteNoteFolder').onclick=async()=>{const id=$('noteFilter').value;if(!id||id==='all')return alert('Сначала выбери папку, которую нужно удалить');const folder=data.noteFolders.find(f=>f.id===id);if(!folder)return;if(folder.name.toLocaleLowerCase()==='общее')return alert('Папку «Общее» нельзя удалить');const general=data.noteFolders.find(f=>f.name.toLocaleLowerCase()==='общее');$('deleteConfirmTitle').textContent=folder.name;const approved=await confirmDelete();$('deleteConfirmTitle').textContent='Подтвердить удаление';if(!approved)return;data.notes.forEach(n=>{if(n.folderId===id)n.folderId=general.id});data.noteFolders=data.noteFolders.filter(f=>f.id!==id);noteFilter='all';save()};
 $('settingsExport').onclick=()=>$('exportData').click();
 $('settingsImport').onclick=()=>$('importData').click();
 $('addMoney').onclick=()=>{let a=+$('moneyAmount').value;if(!a||a<0)return alert('Введи корректную сумму');data.money.push({type:$('moneyType').value,amount:a,note:$('moneyNote').value.trim(),date:today()});$('moneyAmount').value='';$('moneyNote').value='';save()};
