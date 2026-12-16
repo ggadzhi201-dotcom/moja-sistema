@@ -23,6 +23,7 @@ nav button{border:0;background:none;color:var(--muted);font-size:10px;padding:5p
 .page{display:none}.page.active{display:block}
 .habit{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #2b2e35}.habit:last-child{border:0}.dot{width:9px;height:9px;border-radius:50%;flex:none}.habit-info{flex:1}.habit-info b{display:block;font-size:14px}.habit-info small{color:var(--muted);font-size:11px}
 .check{appearance:none;width:25px;height:25px;border:1px solid #59606d;border-radius:8px;background:#20232a;flex:none}.check:checked{background:var(--gold);border-color:var(--gold)}.check:checked:after{content:"✓";display:block;color:#151515;text-align:center;font-weight:900;line-height:23px}
+.habit-delete{appearance:none;width:25px;height:25px;flex:none;display:flex;align-items:center;justify-content:center;padding:0;border:1px solid #df5961;border-radius:8px;background:#df5961;color:#fff;font:700 19px/1 system-ui,sans-serif;cursor:pointer}
 button,.btn{cursor:pointer}.primary{background:var(--gold);color:#171717;border:0;border-radius:11px;padding:11px 14px;font-weight:750}.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:11px;padding:10px 12px}.danger{color:var(--red);background:transparent;border:0;padding:7px}
 .row{display:flex;gap:8px;align-items:center}.row>*{min-width:0}.row input,.row select,.field{width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit}
 input::placeholder,textarea::placeholder{color:#737b88}.full{width:100%}.task{padding:10px 0;border-bottom:1px solid var(--line);display:flex;gap:9px;align-items:center}.task span{flex:1}.task.done span{text-decoration:line-through;color:var(--muted)}
@@ -325,7 +326,7 @@ $('todayLabel').textContent=new Date(today()+'T12:00:00').toLocaleDateString('ru
 function checked(id,d=today()){return !!(data.checks[d]||{})[id]}
 function pctFor(d){let n=data.habits.length;if(!n)return 0;return Math.round(data.habits.filter(h=>checked(h.id,d)).length/n*100)}
 function rangePct(days){let sum=0,count=0;for(let i=0;i<days;i++){let d=new Date(today()+'T12:00:00');d.setDate(d.getDate()-i);sum+=pctFor(d.toISOString().slice(0,10));count++}return count?Math.round(sum/count):0}
-function habitHTML(h){return `<div class="habit"><span class="dot" style="background:${h.color}"></span><div class="habit-info"><b>${esc(h.name)}</b></div><input class="check" type="checkbox" data-check="${h.id}" ${checked(h.id)?'checked':''}></div>`}
+function habitHTML(h,withDelete=false){return `<div class="habit"><span class="dot" style="background:${h.color}"></span><div class="habit-info"><b>${esc(h.name)}</b></div><input class="check" type="checkbox" data-check="${h.id}" ${checked(h.id)?'checked':''}>${withDelete?`<button class="habit-delete" type="button" data-delhabit="${h.id}" aria-label="Удалить привычку">×</button>`:''}</div>`}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function bindChecks(root){root.querySelectorAll('[data-check]').forEach(el=>el.addEventListener('change',()=>{data.checks[today()]??={};data.checks[today()][el.dataset.check]=el.checked;save()}))}
 
@@ -342,7 +343,7 @@ function render(){
  $('dailyRing').style.strokeDashoffset=(251.327*(1-overall/100)).toFixed(3);
  $('dailyMessage').textContent=overall===100?'Все запланированные пункты выполнены. Отличная работа!':overall>=50?'Хороший темп. Продолжай.':'Двигайся постепенно, шаг за шагом.';
  $('weekPct').textContent=rangePct(7)+'%';$('monthPct').textContent=rangePct(30)+'%';
- $('habitList').innerHTML=data.habits.map(h=>habitHTML(h)+`<div style="text-align:right"><button class="danger" data-delhabit="${h.id}">Удалить</button></div>`).join('')||'<div class="empty">Пока нет привычек.</div>';
+ $('habitList').innerHTML=data.habits.map(h=>habitHTML(h,true)).join('')||'<div class="empty">Пока нет привычек.</div>';
  $('homeHabits').innerHTML=data.habits.map(habitHTML).join('')||'<div class="empty">Добавь первую привычку.</div>';bindChecks($('habitList'));bindChecks($('homeHabits'));
  document.querySelectorAll('[data-delhabit]').forEach(b=>b.onclick=async()=>{if(await confirmDelete()){data.habits=data.habits.filter(h=>h.id!=b.dataset.delhabit);save()}});
  const tasks=data.tasks[today()]||[];$('homeTasks').innerHTML=tasks.map((t,i)=>`<div class="task ${t.done?'done':''}"><input class="check" type="checkbox" data-task="${i}" ${t.done?'checked':''}><span>${esc(t.name)}</span><button class="danger" data-deltask="${i}">×</button></div>`).join('')||'<div class="empty">Добавь главную задачу дня.</div>';
