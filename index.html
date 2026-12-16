@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f3f8f5">
-<meta name="description" content="МОЯ СИСТЕМА — личный планер, привычки и цели">
+<meta name="description" content="Мои дела — личный планер, привычки и цели">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>МОЯ СИСТЕМА</title>
+<title>Мои дела</title>
 <style>
 :root{--bg:#101114;--panel:#191b20;--panel2:#20232a;--line:#30343d;--text:#f3f4f6;--muted:#9ba1ad;--gold:#d6b879;--green:#65b99a;--blue:#83a9e8;--purple:#b39ae8;--red:#df8c8c}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;padding-bottom:88px}
@@ -222,7 +222,7 @@ nav button.active{ text-shadow:0 1px 2px #075b3b }
 </style>
 </head>
 <body>
-<header><div class="eyebrow">ЛИЧНЫЙ ЦЕНТР УПРАВЛЕНИЯ</div><div class="brand">МОЯ СИСТЕМА</div><div class="sub">Маленькие действия. Большие перемены.</div></header>
+<header><div class="eyebrow">ЛИЧНЫЙ ЦЕНТР УПРАВЛЕНИЯ</div><div class="brand">Мои дела</div><div class="sub">Маленькие действия. Большие перемены.</div></header>
 <main>
 <div class="date-row"><div><div class="muted small">МОЙ ДЕНЬ</div><b id="todayLabel">Сегодня</b></div><input id="datePicker" type="date"></div>
 <section class="page active" id="home">
@@ -259,14 +259,14 @@ nav button.active{ text-shadow:0 1px 2px #075b3b }
 <div class="card"><h2>Заметки</h2><input class="field" id="noteTitle" placeholder="Заголовок заметки"><textarea class="note" id="noteText" placeholder="Запиши важную мысль..." style="margin-top:8px"></textarea><button class="primary full" id="addNote" style="margin-top:8px">Сохранить заметку</button><div class="section-title">Мои заметки</div><div id="notesList"></div></div>
 </section>
 <section class="page" id="settings">
-<div class="card"><h2>Настройки и данные</h2><div class="muted small">Резервная копия помогает перенести данные на другой телефон или восстановить их.</div><button class="secondary full" id="settingsExport" style="margin-top:12px">Экспортировать данные</button><button class="secondary full" id="settingsImport" style="margin-top:8px">Импортировать данные</button><div class="section-title">О приложении</div><div class="muted small">МОЯ СИСТЕМА · версия 1.2</div></div>
+<div class="card"><h2>Настройки и данные</h2><div class="muted small">Резервная копия помогает перенести данные на другой телефон или восстановить их.</div><button class="secondary full" id="settingsExport" style="margin-top:12px">Экспортировать данные</button><button class="secondary full" id="settingsImport" style="margin-top:8px">Импортировать данные</button><div class="section-title">О приложении</div><div class="muted small">Мои дела · версия 1.2</div></div>
 </section>
 <section class="page" id="stats">
 <div class="card"><h2>Моя статистика</h2><div class="grid"><div class="stat"><b id="statToday">0%</b><small>Сегодня</small></div><div class="stat"><b id="stat7">0%</b><small>7 дней</small></div><div class="stat"><b id="stat30">0%</b><small>30 дней</small></div><div class="stat"><b id="statDone">0</b><small>Отметок всего</small></div></div></div>
 <div class="card"><h2>История за 7 дней</h2><div id="history7"></div></div>
 <div class="card"><h2>Резервная копия</h2><div class="muted small">Скачай файл, чтобы сохранить данные отдельно или перенести их на другой телефон.</div><button class="secondary full" id="exportData" style="margin-top:10px">Экспортировать данные</button><label class="secondary full" style="display:block;text-align:center;margin-top:8px">Импортировать данные<input id="importData" type="file" accept="application/json" hidden></label></div>
 </section>
-<div class="footer">МОЯ СИСТЕМА · ВЕРСИЯ 1.2</div>
+<div class="footer">Мои дела · ВЕРСИЯ 1.2</div>
 </main>
 <nav>
 <button class="active" data-page="home"><span class="ico">⌂</span>Главная</button>
