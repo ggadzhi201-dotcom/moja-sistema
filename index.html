@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#101114">
+<meta name="theme-color" content="#f3f8f5">
 <meta name="description" content="МОЯ СИСТЕМА — личный планер, привычки и цели">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -42,6 +42,51 @@ input::placeholder,textarea::placeholder{color:#737b88}.full{width:100%}.task{pa
 @media(max-width:370px){.home-info-grid{grid-template-columns:1fr}.home-info-card,.home-info-card:last-child{margin:0 0 10px}}
 
 .spiritual-category{padding:10px 0;border-bottom:1px solid var(--line)}.spiritual-category:last-child{border:0}.category-head{display:flex;align-items:center;gap:8px}.category-head .habit-info{flex:1}.category-actions{display:flex;gap:3px}.category-actions button{font-size:12px}.archive-item{background:var(--panel2);border-radius:12px;padding:12px;margin:9px 0}.archive-item .row{justify-content:space-between}
+
+/* Новая светлая атмосферная тема. Меняется только оформление; HTML-структура и логика приложения сохранены. */
+:root{--bg:#f3f8f5;--panel:#ffffff;--panel2:#eef5f1;--line:#dce8e1;--text:#18352a;--muted:#6d8278;--gold:#16845b;--green:#1d9a68;--blue:#397bd8;--purple:#8b73c8;--red:#df5961}
+body{background:radial-gradient(ellipse at 90% 0%,#e0efff 0,transparent 34%),var(--bg);color:var(--text)}
+header{background:linear-gradient(125deg,#126b4b 0%,#16845b 58%,#286fc0 100%);border-bottom:0;color:#fff;box-shadow:0 8px 24px #164c3520}
+.eyebrow{color:#d5f3df}.sub{color:#e0f0e8}
+.card{background:var(--panel);border:1px solid #e3ece6;box-shadow:0 5px 18px #204a3510}
+.card h2{color:#203d30}
+.progress{background:#e5eee8}.progress span{background:linear-gradient(90deg,#159568,#4d91e8)}
+.grid .stat{background:linear-gradient(145deg,#eff8f2,#edf4fc);border:1px solid #e1ece8}
+.stat b{color:#176b4d}
+nav{background:#fff;border-top:1px solid #e0e9e3;box-shadow:0 -5px 20px #173d2b0d}
+nav button{color:#82938a}nav button.active{color:#16845b;font-weight:800}
+nav .ico{font-size:20px}
+.more-menu{background:#fff;border-color:#e0e9e3;box-shadow:0 12px 35px #173d2b20}
+.more-menu button{background:#f1f7f3;color:#234536}
+.more-menu button:active{color:#16845b}
+.habit,.task{border-bottom-color:#e7eee9}
+.check{border-color:#b8c9bf;background:#f4f8f5}
+.check:checked{background:#16845b;border-color:#16845b}
+.check:checked:after{color:#fff}
+.primary{background:linear-gradient(110deg,#16845b,#239b70);color:#fff;box-shadow:0 4px 10px #16845b25}
+.secondary{background:#edf4ff;color:#2865b0;border-color:#d8e6fa}
+.danger{color:#d94f5a}
+.row input,.row select,.field,.note{background:#f8fbf9;color:#18352a;border-color:#dce8e1}
+input::placeholder,textarea::placeholder{color:#91a198}
+.section-title,.home-section-title{color:#2877c7}
+.pill{color:#16764f;border-color:#b8dfc9;background:#eff9f2}
+.goal{background:#f1f7f3;border:1px solid #e2ece5}
+.goal input[type=range]{accent-color:#16845b}
+.home-overview{position:relative;overflow:hidden;background:radial-gradient(circle at 90% 15%,#ffffff35 0 14%,transparent 14.5%),linear-gradient(125deg,#126b4b 0%,#16845b 55%,#286fc0 100%);border:0;color:#fff;box-shadow:0 10px 24px #176c4b25}
+.home-overview .muted,.home-overview .stat small{color:#e1f1e8}
+.home-overview .stat{background:#ffffff1c;border:1px solid #ffffff25}
+.home-overview .stat b{color:#fff}
+.home-overview .progress{background:#ffffff45}
+.home-overview .progress span{background:linear-gradient(90deg,#fff,#bde7ff)}
+.home-overview .pill{background:#ffffff20;color:#fff;border-color:#ffffff55}
+.home-info-card{background:linear-gradient(145deg,#fff,#eff6ff)}
+.home-info-card:nth-child(2){background:linear-gradient(145deg,#fff,#eff8f2)}
+.home-value{color:#246fc1}
+.home-info-card:nth-child(2) .home-value{color:#16845b}
+.empty{color:#819188}
+.footer{color:#91a198}
+@media(max-width:370px){header{padding-top:21px}}
+
 </style>
 </head>
 <body>
