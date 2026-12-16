@@ -249,10 +249,6 @@ function render(){
  $('booksList').innerHTML=data.books.map((book,i)=>`<div class="task ${book.read?'done':''}"><input class="check" type="checkbox" data-book-read="${i}" ${book.read?'checked':''}><span><b>${esc(book.title)}</b><small class="muted" style="display:block">${esc(book.author)}</small></span><button class="danger" data-book-delete="${i}">×</button></div>`).join('')||'<div class="empty">Список пока пуст. Добавь первую книгу.</div>';
  $('booksList').querySelectorAll('[data-book-read]').forEach(e=>e.onchange=()=>{data.books[+e.dataset.bookRead].read=e.checked;save()});
  $('booksList').querySelectorAll('[data-book-delete]').forEach(e=>e.onclick=()=>{if(confirm('Удалить книгу из списка?')){data.books.splice(+e.dataset.bookDelete,1);save()}});
- const todaysStudies=data.studies.filter(x=>x.date===today());
- const studyMinutes=todaysStudies.reduce((sum,x)=>sum+(Number(x.minutes)||0),0);
- $('homeLearningTime').textContent=studyMinutes+' мин';
- $('homeLearningDetail').textContent=todaysStudies.length?(`Занятий: ${todaysStudies.length} · ${todaysStudies[todaysStudies.length-1].topic}`):'Занятий пока нет';
  const todaysWorkouts=data.workouts.filter(x=>x.date===today());
  const workoutMinutes=todaysWorkouts.reduce((sum,x)=>sum+(Number(x.minutes)||0),0);
  $('homeActivityTime').textContent=workoutMinutes+' мин';
