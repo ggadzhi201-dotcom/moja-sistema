@@ -18,6 +18,7 @@ main{max-width:680px;margin:auto;padding:17px 15px 30px}.date-row{display:flex;j
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.stat{background:var(--panel2);border-radius:13px;padding:12px}.stat b{display:block;font-size:21px}.stat small{color:var(--muted)}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;background:#17191e;border-top:1px solid var(--line);padding:9px 3px calc(9px + env(safe-area-inset-bottom));z-index:5}
 nav button{border:0;background:none;color:var(--muted);font-size:10px;padding:5px 3px;min-width:56px}nav button.active{color:var(--gold)}nav .ico{display:block;font-size:19px;margin-bottom:2px}
+.more-menu{position:fixed;right:12px;bottom:76px;z-index:8;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:8px;display:none;min-width:190px;box-shadow:0 12px 35px #0009}.more-menu.open{display:grid;gap:4px}.more-menu button{background:var(--panel2);border:0;border-radius:10px;color:var(--text);padding:11px;text-align:left;font:inherit}.more-menu button:active{color:var(--gold)}
 .page{display:none}.page.active{display:block}
 .habit{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #2b2e35}.habit:last-child{border:0}.dot{width:9px;height:9px;border-radius:50%;flex:none}.habit-info{flex:1}.habit-info b{display:block;font-size:14px}.habit-info small{color:var(--muted);font-size:11px}
 .check{appearance:none;width:25px;height:25px;border:1px solid #59606d;border-radius:8px;background:#20232a;flex:none}.check:checked{background:var(--gold);border-color:var(--gold)}.check:checked:after{content:"✓";display:block;color:#151515;text-align:center;font-weight:900;line-height:23px}
@@ -73,12 +74,21 @@ input::placeholder,textarea::placeholder{color:#737b88}.full{width:100%}.task{pa
 <section class="page" id="goals">
 <div class="card"><h2>Цели на год</h2><div class="muted small">Разбивай большие цели на измеримый прогресс.</div><input class="field" id="goalName" placeholder="Моя большая цель"><button class="primary full" id="addGoal" style="margin-top:8px">Добавить цель</button><div id="goalList"></div></div>
 </section>
+<section class="page" id="tasks">
+<div class="card"><h2>Задачи</h2><div class="muted small">Задачи на выбранный день.</div><div id="taskPageList"></div><div class="row" style="margin-top:10px"><input id="taskPageInput" placeholder="Новая задача"><button class="primary" id="addTaskPage">+</button></div></div>
+</section>
+<section class="page" id="notes">
+<div class="card"><h2>Заметки</h2><input class="field" id="noteTitle" placeholder="Заголовок заметки"><textarea class="note" id="noteText" placeholder="Запиши важную мысль..." style="margin-top:8px"></textarea><button class="primary full" id="addNote" style="margin-top:8px">Сохранить заметку</button><div class="section-title">Мои заметки</div><div id="notesList"></div></div>
+</section>
+<section class="page" id="settings">
+<div class="card"><h2>Настройки и данные</h2><div class="muted small">Резервная копия помогает перенести данные на другой телефон или восстановить их.</div><button class="secondary full" id="settingsExport" style="margin-top:12px">Экспортировать данные</button><button class="secondary full" id="settingsImport" style="margin-top:8px">Импортировать данные</button><div class="section-title">О приложении</div><div class="muted small">МОЯ СИСТЕМА · версия 1.2</div></div>
+</section>
 <section class="page" id="stats">
 <div class="card"><h2>Моя статистика</h2><div class="grid"><div class="stat"><b id="statToday">0%</b><small>Сегодня</small></div><div class="stat"><b id="stat7">0%</b><small>7 дней</small></div><div class="stat"><b id="stat30">0%</b><small>30 дней</small></div><div class="stat"><b id="statDone">0</b><small>Отметок всего</small></div></div></div>
 <div class="card"><h2>История за 7 дней</h2><div id="history7"></div></div>
 <div class="card"><h2>Резервная копия</h2><div class="muted small">Скачай файл, чтобы сохранить данные отдельно или перенести их на другой телефон.</div><button class="secondary full" id="exportData" style="margin-top:10px">Экспортировать данные</button><label class="secondary full" style="display:block;text-align:center;margin-top:8px">Импортировать данные<input id="importData" type="file" accept="application/json" hidden></label></div>
 </section>
-<div class="footer">МОЯ СИСТЕМА · ВЕРСИЯ 1.1</div>
+<div class="footer">МОЯ СИСТЕМА · ВЕРСИЯ 1.2</div>
 </main>
 <nav>
 <button class="active" data-page="home"><span class="ico">⌂</span>Главная</button>
@@ -86,7 +96,16 @@ input::placeholder,textarea::placeholder{color:#737b88}.full{width:100%}.task{pa
 <button data-page="prayer"><span class="ico">☾</span>Намаз</button>
 <button data-page="finance"><span class="ico">₽</span>Финансы</button>
 <button data-page="stats"><span class="ico">▥</span>Итоги</button>
+<button data-more><span class="ico">•••</span>Ещё</button>
 </nav>
+<div class="more-menu" id="moreMenu">
+<button data-open-page="tasks">☷　Задачи</button>
+<button data-open-page="health">♡　Здоровье</button>
+<button data-open-page="learning">▤　Обучение</button>
+<button data-open-page="goals">◎　Цели</button>
+<button data-open-page="notes">✎　Заметки</button>
+<button data-open-page="settings">⚙　Настройки</button>
+</div>
 <script>
 const $=id=>document.getElementById(id);
 const today=()=> $('datePicker').value || new Date().toISOString().slice(0,10);
@@ -99,6 +118,7 @@ if(!Array.isArray(data.spiritualCategories)||!data.spiritualCategories.length){
  data.spiritualCategories=defaultSpiritualCategories.map((c,i)=>({...c,id:'sp-'+(i+1)}));
 }
 if(!Array.isArray(data.spiritualArchive))data.spiritualArchive=[];
+if(!Array.isArray(data.notes))data.notes=[];
 /* Мягкая миграция старой истории: отметки по названиям категорий переводятся на новые ID. */
 Object.keys(data.spiritual||{}).forEach(date=>{
  const old=data.spiritual[date]||{},converted={};
@@ -173,6 +193,11 @@ function render(){
  $('prayerList').querySelectorAll('[data-prayer]').forEach(e=>e.onchange=()=>{data.prayers[today()]??={};data.prayers[today()][e.dataset.prayer]=e.checked;save()});
  renderSpiritual();
  let ym=today().slice(0,7),inc=0,exp=0;data.money.filter(x=>x.date.startsWith(ym)).forEach(x=>x.type==='income'?inc+=x.amount:exp+=x.amount);$('incomeTotal').textContent=inc.toLocaleString('ru-RU')+' ₽';$('expenseTotal').textContent=exp.toLocaleString('ru-RU')+' ₽';
+ $('taskPageList').innerHTML=(data.tasks[today()]||[]).map((t,i)=>`<div class="task ${t.done?'done':''}"><input class="check" type="checkbox" data-task-page="${i}" ${t.done?'checked':''}><span>${esc(t.name)}</span><button class="danger" data-delete-task-page="${i}">×</button></div>`).join('')||'<div class="empty">На этот день задач пока нет.</div>';
+ $('taskPageList').querySelectorAll('[data-task-page]').forEach(e=>e.onchange=()=>{data.tasks[today()][+e.dataset.taskPage].done=e.checked;save()});
+ $('taskPageList').querySelectorAll('[data-delete-task-page]').forEach(e=>e.onclick=()=>{data.tasks[today()].splice(+e.dataset.deleteTaskPage,1);save()});
+ $('notesList').innerHTML=data.notes.slice().reverse().map((n,i)=>`<div class="goal"><b>${esc(n.title||'Без названия')}</b><div class="muted small">${esc(n.date||'')}</div><div style="white-space:pre-wrap;margin-top:7px">${esc(n.text)}</div><button class="danger" data-delete-note="${data.notes.length-1-i}">Удалить</button></div>`).join('')||'<div class="empty">Заметок пока нет.</div>';
+ $('notesList').querySelectorAll('[data-delete-note]').forEach(e=>e.onclick=()=>{data.notes.splice(+e.dataset.deleteNote,1);save()});
  $('moneyList').innerHTML=data.money.slice().reverse().slice(0,12).map(x=>`<div class="task"><span>${esc(x.note||'Операция')} <small class="muted">${x.date}</small></span><b style="color:${x.type==='income'?'var(--green)':'var(--red)'}">${x.type==='income'?'+':'−'}${x.amount.toLocaleString('ru-RU')} ₽</b></div>`).join('')||'<div class="empty">Операций пока нет.</div>';
  $('workoutList').innerHTML=data.workouts.filter(x=>x.date===today()).map(x=>`<div class="task"><span>${esc(x.name)}</span><b>${x.minutes} мин</b></div>`).join('')||'<div class="empty">Активность ещё не записана.</div>';
  let hn=data.health[today()]||{};$('mood').value=hn.mood||'';$('healthNote').value=hn.note||'';
@@ -187,6 +212,11 @@ $('addSpiritualCategory').onclick=()=>{const input=$('newSpiritualCategory'),nam
 $('newSpiritualCategory').addEventListener('keydown',e=>{if(e.key==='Enter')$('addSpiritualCategory').click()});
 $('addTask').onclick=()=>{let n=$('taskInput').value.trim();if(!n)return;data.tasks[today()]??=[];data.tasks[today()].push({name:n,done:false});$('taskInput').value='';save()};
 $('taskInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('addTask').click()});
+$('addTaskPage').onclick=()=>{let n=$('taskPageInput').value.trim();if(!n)return;data.tasks[today()]??=[];data.tasks[today()].push({name:n,done:false});$('taskPageInput').value='';save()};
+$('taskPageInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('addTaskPage').click()});
+$('addNote').onclick=()=>{let title=$('noteTitle').value.trim(),text=$('noteText').value.trim();if(!title&&!text)return alert('Добавь заголовок или текст заметки');data.notes.push({title,text,date:today()});$('noteTitle').value='';$('noteText').value='';save()};
+$('settingsExport').onclick=()=>$('exportData').click();
+$('settingsImport').onclick=()=>$('importData').click();
 $('addMoney').onclick=()=>{let a=+$('moneyAmount').value;if(!a||a<0)return alert('Введи корректную сумму');data.money.push({type:$('moneyType').value,amount:a,note:$('moneyNote').value.trim(),date:today()});$('moneyAmount').value='';$('moneyNote').value='';save()};
 $('addWorkout').onclick=()=>{let n=$('workoutName').value.trim(),m=+$('workoutMinutes').value;if(!n||!m)return alert('Укажи вид активности и минуты');data.workouts.push({name:n,minutes:m,date:today()});$('workoutName').value='';$('workoutMinutes').value='';save()};
 $('saveHealth').onclick=()=>{data.health[today()]={mood:$('mood').value,note:$('healthNote').value};localStorage.setItem('my-system-data',JSON.stringify(data));alert('Самочувствие сохранено')};
@@ -194,7 +224,16 @@ $('addStudy').onclick=()=>{let t=$('studyTopic').value.trim(),m=+$('studyMinutes
 $('addGoal').onclick=()=>{let n=$('goalName').value.trim();if(!n)return;data.goals.push({name:n,progress:0});$('goalName').value='';save()};
 $('exportData').onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='moja-sistema-backup.json';a.click();URL.revokeObjectURL(a.href)};
 $('importData').onchange=async e=>{try{let f=e.target.files[0];if(!f)return;let d=JSON.parse(await f.text());if(!d.habits||!d.checks)throw 0;if(!confirm('Заменить текущие данные резервной копией?'))return;data={...data,...d};save();alert('Данные восстановлены')}catch(err){alert('Не удалось прочитать файл резервной копии')}};
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===b.dataset.page));window.scrollTo(0,0)});
+function openPage(id){
+ document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));
+ const extra=['tasks','health','learning','goals','notes','settings'].includes(id);
+ document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',extra?x.hasAttribute('data-more'):x.dataset.page===id));
+ $('moreMenu').classList.remove('open');window.scrollTo(0,0);
+}
+document.querySelectorAll('nav button[data-page]').forEach(b=>b.onclick=()=>openPage(b.dataset.page));
+document.querySelector('[data-more]').onclick=()=> $('moreMenu').classList.toggle('open');
+document.querySelectorAll('[data-open-page]').forEach(b=>b.onclick=()=>openPage(b.dataset.openPage));
+document.addEventListener('click',e=>{if(!$('moreMenu').contains(e.target)&&!e.target.closest('[data-more]'))$('moreMenu').classList.remove('open')});
 if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 render();
 </script>
