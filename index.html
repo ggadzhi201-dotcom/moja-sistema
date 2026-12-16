@@ -105,7 +105,7 @@ input::placeholder,textarea::placeholder{color:#91a198}
 </section>
 <section class="page" id="habits">
 <div class="card"><h2>Мои привычки</h2><div class="muted small">Отмечай выполнение. Проценты обновляются автоматически.</div><div id="habitList"></div></div>
-<div class="card"><h2>Добавить привычку</h2><input class="field" id="habitName" placeholder="Название привычки"><select class="field" id="habitCat" style="margin-top:8px"><option>Здоровье</option><option>Духовное развитие</option><option>Финансы</option><option>Обучение</option><option>Дисциплина</option><option>Другое</option></select><button class="primary full" id="addHabit" style="margin-top:9px">Добавить привычку</button></div>
+<div class="card"><h2>Добавить привычку</h2><input class="field" id="habitName" placeholder="Название привычки"><button class="primary full" id="addHabit" style="margin-top:9px">Добавить привычку</button></div>
 </section>
 <section class="page" id="prayer">
 <div class="card"><h2>Намаз и духовное развитие</h2><div class="muted small">Отмечай совершённые молитвы за выбранный день.</div><div id="prayerList"></div></div>
@@ -262,7 +262,7 @@ function render(){
  $('history7').innerHTML=Array.from({length:7},(_,i)=>{let d=new Date(today()+'T12:00:00');d.setDate(d.getDate()-i);let k=d.toISOString().slice(0,10),v=pctFor(k);return `<div class="task"><span>${d.toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'short'})}</span><b>${v}%</b></div>`}).join('');
 }
 $('saveDayReview').onclick=()=>{data.dayReviews[today()]=$('dayReview').value.trim();localStorage.setItem('my-system-data',JSON.stringify(data));$('dayReviewStatus').textContent='Итог дня сохранён.'};
-$('addHabit').onclick=()=>{let n=$('habitName').value.trim();if(!n)return;let colors=['#65b99a','#83a9e8','#b39ae8','#d6b879','#df8c8c'];data.habits.push({id:Date.now(),name:n,cat:$('habitCat').value,color:colors[data.habits.length%colors.length]});$('habitName').value='';save()};
+$('addHabit').onclick=()=>{let n=$('habitName').value.trim();if(!n)return;let colors=['#65b99a','#83a9e8','#b39ae8','#d6b879','#df8c8c'];data.habits.push({id:Date.now(),name:n,cat:'Другое',color:colors[data.habits.length%colors.length]});$('habitName').value='';save()};
 $('addSpiritualCategory').onclick=()=>{const input=$('newSpiritualCategory'),name=input.value.trim();if(!name)return alert('Введи название категории.');if(data.spiritualCategories.some(c=>c.name.toLowerCase()===name.toLowerCase()))return alert('Такая категория уже существует.');data.spiritualCategories.push({id:'sp-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),name});input.value='';save()};
 $('newSpiritualCategory').addEventListener('keydown',e=>{if(e.key==='Enter')$('addSpiritualCategory').click()});
 $('addTask').onclick=()=>{let n=$('taskInput').value.trim();if(!n)return;data.tasks[today()]??=[];data.tasks[today()].push({name:n,done:false});$('taskInput').value='';save()};
