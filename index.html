@@ -261,7 +261,7 @@ nav button.active{ text-shadow:0 1px 2px #075b3b }
 <div class="card"><h2>Задачи</h2><div class="muted small">Задачи на выбранный день.</div><div id="taskPageList"></div><div class="row" style="margin-top:10px"><input id="taskPageInput" placeholder="Новая задача"><button class="task-priority-toggle" id="taskPagePriorityToggle" type="button" aria-pressed="false" title="Пометить задачу как важную">⚑</button><button class="primary" id="addTaskPage">+</button></div></div>
 </section>
 <section class="page" id="notes">
-<div class="card"><h2>Заметки</h2><input class="field" id="noteTitle" placeholder="Заголовок заметки"><textarea class="note" id="noteText" placeholder="Запиши важную мысль..." style="margin-top:8px"></textarea><div class="row" style="margin-top:8px"><button class="secondary full" id="voiceNote" type="button">🎙 Начать диктовку</button></div><div class="muted small" id="voiceNoteStatus" role="status" aria-live="polite" style="margin-top:5px">Голосовой ввод работает в поддерживаемом браузере.</div><button class="primary full" id="addNote" style="margin-top:8px">Сохранить заметку</button><div class="section-title">Мои заметки</div><div id="notesList"></div></div>
+<div class="card"><h2>Заметки</h2><input class="field" id="noteTitle" placeholder="Заголовок заметки"><textarea class="note" id="noteText" placeholder="Запиши важную мысль..." style="margin-top:8px"></textarea><div class="row" style="margin-top:8px;align-items:stretch"><button class="secondary" id="voiceNote" type="button" style="flex:1">🎙 Начать диктовку</button><div id="voiceTimer" style="min-width:76px;display:flex;align-items:center;justify-content:center;padding:0 12px;border:1px solid var(--line);border-radius:11px;background:var(--panel2);font-variant-numeric:tabular-nums;font-size:17px">00:00</div></div><div class="muted small" id="voiceNoteStatus" role="status" aria-live="polite" style="margin-top:5px">Голосовой ввод работает в поддерживаемом браузере.</div><button class="primary full" id="addNote" style="margin-top:8px">Сохранить заметку</button><div class="section-title">Мои заметки</div><div id="notesList"></div></div>
 </section>
 <section class="page" id="settings">
 <div class="card"><h2>Настройки и данные</h2><div class="muted small">Резервная копия помогает перенести данные на другой телефон или восстановить их.</div><button class="secondary full" id="settingsExport" style="margin-top:12px">Экспортировать данные</button><button class="secondary full" id="settingsImport" style="margin-top:8px">Импортировать данные</button><div class="section-title">О приложении</div><div class="muted small">Мои дела · версия 1.2</div></div>
@@ -395,8 +395,10 @@ $('taskInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('addTask').cl
 $('addTaskPage').onclick=()=>{let n=$('taskPageInput').value.trim();if(!n)return;data.tasks[today()]??=[];data.tasks[today()].push({name:n,done:false,important:$('taskPagePriorityToggle').classList.contains('active')});$('taskPageInput').value='';resetTaskPriority('taskPagePriorityToggle');save()};
 $('taskPageInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('addTaskPage').click()});
 // Голосовая диктовка заметок через Web Speech API браузера.
-let noteRecognition=null, noteVoiceActive=false;
-const voiceButton=$('voiceNote'), voiceStatus=$('voiceNoteStatus');
+let noteRecognition=null, noteVoiceActive=false, noteVoiceStartedAt=0, noteVoiceTimer=null;
+const voiceButton=$('voiceNote'), voiceStatus=$('voiceNoteStatus'), voiceTimer=$('voiceTimer');
+function updateVoiceTimer(){const seconds=Math.floor((Date.now()-noteVoiceStartedAt)/1000);voiceTimer.textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')}
+function stopVoiceTimer(){if(noteVoiceTimer){clearInterval(noteVoiceTimer);noteVoiceTimer=null}}
 const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(!SpeechRecognition){
  voiceButton.disabled=true;
@@ -412,6 +414,7 @@ if(!SpeechRecognition){
   noteVoiceActive=true;
   voiceButton.textContent='■ Остановить диктовку';
   voiceStatus.textContent='Слушаю… Говори по-русски.';
+  noteRecognition.onstart=()=>{noteVoiceStartedAt=Date.now();voiceTimer.textContent='00:00';updateVoiceTimer();stopVoiceTimer();noteVoiceTimer=setInterval(updateVoiceTimer,250)};
   noteRecognition.onresult=event=>{
    let finalText='',interimText='';
    for(let i=event.resultIndex;i<event.results.length;i++){
@@ -428,16 +431,19 @@ if(!SpeechRecognition){
    voiceStatus.textContent=interimText?'Распознаю: '+interimText:'Текст добавлен. Можешь продолжать говорить.';
   };
   noteRecognition.onerror=event=>{
+   stopVoiceTimer();
    const messages={ 'not-allowed':'Разреши доступ к микрофону в браузере.','audio-capture':'Микрофон не найден.','no-speech':'Речь не обнаружена. Попробуй ещё раз.','network':'Ошибка соединения при распознавании речи.' };
    voiceStatus.textContent=messages[event.error]||'Ошибка голосового ввода: '+event.error;
   };
   noteRecognition.onend=()=>{
    noteVoiceActive=false;
+   stopVoiceTimer();
    voiceButton.textContent='🎙 Начать диктовку';
    if(voiceStatus.textContent==='Слушаю… Говори по-русски.')voiceStatus.textContent='Диктовка остановлена.';
   };
   try{noteRecognition.start();}catch(error){
    noteVoiceActive=false;
+   stopVoiceTimer();
    voiceButton.textContent='🎙 Начать диктовку';
    voiceStatus.textContent='Не удалось запустить микрофон. Попробуй ещё раз.';
   }
