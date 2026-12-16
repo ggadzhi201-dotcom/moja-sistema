@@ -141,6 +141,45 @@ body, body *{font-weight:700!important}
 body input,body textarea,body select,body button,
 body input::placeholder,body textarea::placeholder{font-weight:700!important}
 
+
+/* Единая синяя тема для всех разделов приложения. */
+body{background:#fff!important}
+header{background:linear-gradient(125deg,#174f91 0%,#246fc1 58%,#397fd0 100%)!important;border-bottom:0;color:#fff}
+.eyebrow{color:#d7e8ff}
+.sub{color:#e0edff}
+nav{background:#174f91!important;border-top-color:#174f91!important}
+nav button{color:#d7e8ff!important}
+nav button.active{color:#fff!important}
+.more-menu{background:#174f91;border-color:#397fd0;box-shadow:0 12px 35px #174f9140}
+.more-menu button{background:#286fc0;color:#fff}
+.more-menu button:active{color:#fff}
+.page.active .card{background:linear-gradient(145deg,#286fc0,#174f91);border:1px solid #174f91;color:#fff;box-shadow:0 5px 16px #174f9120}
+.page.active .card h2{color:#fff}
+.page.active .card .muted,
+.page.active .card .empty{color:#e0edff}
+.page.active .card .task,
+.page.active .card .habit,
+.page.active .card .spiritual-category{border-bottom-color:#ffffff35}
+.page.active .card .check{background:#ffffff20;border-color:#c8ddfa}
+.page.active .card .check:checked{background:#fff;border-color:#fff}
+.page.active .card .check:checked:after{color:#174f91}
+.page.active .card input:not(.check),
+.page.active .card textarea,
+.page.active .card select{background:#fff;color:#183552;border-color:#d6e5f8}
+.page.active .card input::placeholder,
+.page.active .card textarea::placeholder{color:#7189a5}
+.page.active .card .primary,
+.page.active .card .secondary{background:#fff;color:#205b9d;border:1px solid #d6e5f8;box-shadow:none}
+.page.active .card .danger{color:#ffe0e3}
+.page.active .card .pill{background:#ffffff20;color:#fff;border-color:#ffffff70}
+.page.active .card .goal{background:#ffffff18;border:1px solid #ffffff30}
+.page.active .card .goal input[type=range]{accent-color:#fff}
+.page.active .card .progress{background:#ffffff45}
+.page.active .card .progress span{background:#fff}
+.page.active .section-title{color:#246fc1}
+#datePicker{background:#df5961!important;color:#fff!important;border:1px solid #c9434b!important;font-weight:700!important;accent-color:#df5961}
+#datePicker::-webkit-calendar-picker-indicator{filter:brightness(0) invert(1)}
+
 </style>
 </head>
 <body>
