@@ -231,10 +231,7 @@ nav button.active{ text-shadow:0 1px 2px #075b3b }
 <div class="card"><h2>Добавить привычку</h2><input class="field" id="habitName" placeholder="Название привычки"><button class="primary full" id="addHabit" style="margin-top:9px">Добавить привычку</button></div>
 </section>
 <section class="page" id="prayer">
-<div class="card"><h2>Намаз и духовное развитие</h2><div class="muted small">Отмечай совершённые молитвы за выбранный день.</div><div id="prayerList"></div></div>
-<div class="card"><h2>Духовные практики</h2><div class="muted small">Создавай собственные категории, меняй их названия и управляй историей.</div><div id="spiritualList"></div>
-<div class="section-title">Добавить категорию</div><div class="row"><input class="field" id="newSpiritualCategory" placeholder="Например, Изучение хадисов"><button class="primary" id="addSpiritualCategory">Добавить</button></div>
-</div>
+<div class="card"><h2>Намаз</h2><div class="muted small">Отмечай совершённые молитвы за выбранный день.</div><div id="prayerList"></div></div>
 </section>
 <section class="page" id="finance">
 <div class="card"><h2>Финансы и доходы</h2><div class="grid"><div class="stat"><small>Доходы за месяц</small><b id="incomeTotal">0 ₽</b></div><div class="stat"><small>Расходы за месяц</small><b id="expenseTotal">0 ₽</b></div></div><div class="section-title">Добавить операцию</div><select class="field" id="moneyType"><option value="income">Доход</option><option value="expense">Расход</option></select><input class="field" id="moneyAmount" type="number" min="0" placeholder="Сумма" style="margin-top:8px"><input class="field" id="moneyNote" placeholder="Комментарий" style="margin-top:8px"><button class="primary full" id="addMoney" style="margin-top:9px">Сохранить операцию</button><div class="section-title">История</div><div id="moneyList"></div></div>
@@ -331,27 +328,7 @@ function rangePct(days){let sum=0,count=0;for(let i=0;i<days;i++){let d=new Date
 function habitHTML(h){return `<div class="habit"><span class="dot" style="background:${h.color}"></span><div class="habit-info"><b>${esc(h.name)}</b></div><input class="check" type="checkbox" data-check="${h.id}" ${checked(h.id)?'checked':''}></div>`}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function bindChecks(root){root.querySelectorAll('[data-check]').forEach(el=>el.addEventListener('change',()=>{data.checks[today()]??={};data.checks[today()][el.dataset.check]=el.checked;save()}))}
-function renderSpiritual(){
- $('spiritualList').innerHTML=data.spiritualCategories.map(cat=>{
-  const isDone=!!((data.spiritual[today()]||{})[cat.id]);
-  return `<div class="spiritual-category"><div class="category-head"><div class="habit-info"><b>${esc(cat.name)}</b></div><div class="category-actions"><button class="danger" data-editsp="${esc(cat.id)}">Изменить</button><button class="danger" data-delsp="${esc(cat.id)}">Удалить</button></div><input class="check" type="checkbox" data-sp="${esc(cat.id)}" ${isDone?'checked':''}></div></div>`;
- }).join('')||'<div class="empty">Категорий пока нет. Добавь первую категорию.</div>';
- $('spiritualList').querySelectorAll('[data-sp]').forEach(el=>el.onchange=()=>{data.spiritual[today()]??={};data.spiritual[today()][el.dataset.sp]=el.checked;save()});
- $('spiritualList').querySelectorAll('[data-editsp]').forEach(btn=>btn.onclick=()=>{
-  const cat=data.spiritualCategories.find(c=>c.id===btn.dataset.editsp);if(!cat)return;
-  const name=prompt('Новое название категории:',cat.name);if(name===null)return;
-  const clean=name.trim();if(!clean)return alert('Название не может быть пустым.');
-  if(data.spiritualCategories.some(c=>c.id!==cat.id&&c.name.toLowerCase()===clean.toLowerCase()))return alert('Такая категория уже существует.');
-  cat.name=clean;save();
- });
- $('spiritualList').querySelectorAll('[data-delsp]').forEach(btn=>btn.onclick=async()=>{
-  const cat=data.spiritualCategories.find(c=>c.id===btn.dataset.delsp);if(!cat)return;
-  if(!await confirmDelete())return;
-  Object.values(data.spiritual||{}).forEach(entries=>{if(entries)delete entries[cat.id]});
-  data.spiritualCategories=data.spiritualCategories.filter(c=>c.id!==cat.id);save();
- });
 
-}
 function render(){
  const prayerNames=['Фаджр','Зухр','Аср','Магриб','Иша'];
  const prayersDone=prayerNames.filter(n=>(data.prayers[today()]||{})[n]).length;
@@ -374,7 +351,7 @@ function render(){
  $('homePrayers').innerHTML=prayerNames.map(n=>`<div class="habit"><div class="habit-info"><b>${n}</b></div><input class="check" type="checkbox" data-home-prayer="${n}" ${(data.prayers[today()]||{})[n]?'checked':''}></div>`).join('');
  $('homePrayers').querySelectorAll('[data-home-prayer]').forEach(e=>e.onchange=()=>{data.prayers[today()]??={};data.prayers[today()][e.dataset.homePrayer]=e.checked;save()});
  $('prayerList').querySelectorAll('[data-prayer]').forEach(e=>e.onchange=()=>{data.prayers[today()]??={};data.prayers[today()][e.dataset.prayer]=e.checked;save()});
- renderSpiritual();
+
  let ym=today().slice(0,7),inc=0,exp=0;data.money.filter(x=>x.date.startsWith(ym)).forEach(x=>x.type==='income'?inc+=x.amount:exp+=x.amount);$('incomeTotal').textContent=inc.toLocaleString('ru-RU')+' ₽';$('expenseTotal').textContent=exp.toLocaleString('ru-RU')+' ₽';
  $('taskPageList').innerHTML=(data.tasks[today()]||[]).map((t,i)=>`<div class="task ${t.done?'done':''}"><input class="check" type="checkbox" data-task-page="${i}" ${t.done?'checked':''}><span>${esc(t.name)}</span><button class="danger" data-delete-task-page="${i}">×</button></div>`).join('')||'<div class="empty">На этот день задач пока нет.</div>';
  $('taskPageList').querySelectorAll('[data-task-page]').forEach(e=>e.onchange=()=>{data.tasks[today()][+e.dataset.taskPage].done=e.checked;save()});
@@ -397,8 +374,7 @@ function render(){
 }
 $('saveDayReview').onclick=()=>{data.dayReviews[today()]=$('dayReview').value.trim();localStorage.setItem('my-system-data',JSON.stringify(data));$('dayReviewStatus').textContent='Итог дня сохранён.'};
 $('addHabit').onclick=()=>{let n=$('habitName').value.trim();if(!n)return;let colors=['#65b99a','#83a9e8','#b39ae8','#d6b879','#df8c8c'];data.habits.push({id:Date.now(),name:n,cat:'Другое',color:colors[data.habits.length%colors.length]});$('habitName').value='';save()};
-$('addSpiritualCategory').onclick=()=>{const input=$('newSpiritualCategory'),name=input.value.trim();if(!name)return alert('Введи название категории.');if(data.spiritualCategories.some(c=>c.name.toLowerCase()===name.toLowerCase()))return alert('Такая категория уже существует.');data.spiritualCategories.push({id:'sp-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),name});input.value='';save()};
-$('newSpiritualCategory').addEventListener('keydown',e=>{if(e.key==='Enter')$('addSpiritualCategory').click()});
+
 $('addTask').onclick=()=>{let n=$('taskInput').value.trim();if(!n)return;data.tasks[today()]??=[];data.tasks[today()].push({name:n,done:false});$('taskInput').value='';save()};
 $('taskInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('addTask').click()});
 $('addTaskPage').onclick=()=>{let n=$('taskPageInput').value.trim();if(!n)return;data.tasks[today()]??=[];data.tasks[today()].push({name:n,done:false});$('taskPageInput').value='';save()};
