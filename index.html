@@ -98,13 +98,13 @@ input::placeholder,textarea::placeholder{color:#737b88}.full{width:100%}.task{pa
 </main>
 <nav>
 <button class="active" data-page="home"><span class="ico">⌂</span>Главная</button>
+<button data-page="tasks"><span class="ico">☷</span>Задачи</button>
 <button data-page="habits"><span class="ico">✓</span>Привычки</button>
 <button data-page="prayer"><span class="ico">☾</span>Намаз</button>
 <button data-page="finance"><span class="ico">₽</span>Финансы</button>
 <button data-more><span class="ico">•••</span>Ещё</button>
 </nav>
 <div class="more-menu" id="moreMenu">
-<button data-open-page="tasks">☷　Задачи</button>
 <button data-open-page="stats">▥　Итоги</button>
 <button data-open-page="health">♡　Здоровье</button>
 <button data-open-page="learning">▤　Обучение</button>
@@ -236,7 +236,7 @@ $('exportData').onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{ty
 $('importData').onchange=async e=>{try{let f=e.target.files[0];if(!f)return;let d=JSON.parse(await f.text());if(!d.habits||!d.checks)throw 0;if(!confirm('Заменить текущие данные резервной копией?'))return;data={...data,...d};save();alert('Данные восстановлены')}catch(err){alert('Не удалось прочитать файл резервной копии')}};
 function openPage(id){
  document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));
- const extra=['tasks','health','learning','goals','notes','settings'].includes(id);
+ const extra=['health','learning','goals','notes','settings','stats'].includes(id);
  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',extra?x.hasAttribute('data-more'):x.dataset.page===id));
  $('moreMenu').classList.remove('open');window.scrollTo(0,0);
 }
