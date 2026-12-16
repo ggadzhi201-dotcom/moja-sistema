@@ -216,6 +216,11 @@ nav button.active{ text-shadow:0 1px 2px #075b3b }
 #homePrayers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px;align-items:start}
 #homePrayers .habit{min-width:0;justify-content:space-between;gap:6px;padding:9px 2px}
 
+/* Строка задачи: название, отметка выполнения и удаление справа. */
+.task{display:flex;flex-direction:row;align-items:center;gap:9px;min-width:0}
+.task>span:not(.task-flag){flex:1;min-width:0;overflow-wrap:anywhere}
+.task>.check,.task>.task-delete{flex:none}
+
 /* Более крупный и заметный текст задач, особенно после выполнения. */
 #homeTasks .task>span:not(.task-flag),#taskPageList .task>span:not(.task-flag){font-size:17px;line-height:1.4}
 #homeTasks .task.done span:not(.task-flag),#taskPageList .task.done span:not(.task-flag){text-decoration-thickness:2px;text-decoration-color:#df303b}
@@ -352,7 +357,7 @@ function render(){
  $('habitList').innerHTML=data.habits.map(h=>habitHTML(h,true)).join('')||'<div class="empty">Пока нет привычек.</div>';
  $('homeHabits').innerHTML=data.habits.map(h=>habitHTML(h)).join('')||'<div class="empty">Добавь первую привычку.</div>';bindChecks($('habitList'));bindChecks($('homeHabits'));
  document.querySelectorAll('[data-delhabit]').forEach(b=>b.onclick=async()=>{if(await confirmDelete()){data.habits=data.habits.filter(h=>h.id!=b.dataset.delhabit);save()}});
- const tasks=data.tasks[today()]||[];$('homeTasks').innerHTML=tasks.map((t,i)=>`<div class="task ${t.done?'done':''}"><input class="check" type="checkbox" ${t.done?'checked':''} disabled aria-label="Отметить задачу можно во вкладке Задачи">${t.important?'<span class="task-flag" aria-label="Важная задача">🚩</span>':''}<span>${esc(t.name)}</span><button class="danger" data-deltask="${i}">×</button></div>`).join('')||'<div class="empty">Добавь главную задачу дня.</div>';
+ const tasks=data.tasks[today()]||[];$('homeTasks').innerHTML=tasks.map((t,i)=>`<div class="task ${t.done?'done':''}">${t.important?'<span class="task-flag" aria-label="Важная задача">🚩</span>':''}<span>${esc(t.name)}</span><input class="check" type="checkbox" ${t.done?'checked':''} disabled aria-label="Отметить задачу можно во вкладке Задачи"><button class="task-delete" type="button" data-deltask="${i}" aria-label="Удалить задачу">×</button></div>`).join('')||'<div class="empty">Добавь главную задачу дня.</div>';
  $('homeTasks').querySelectorAll('[data-deltask]').forEach(e=>e.onclick=async()=>{if(await confirmDelete()){data.tasks[today()].splice(+e.dataset.deltask,1);save()}});
  $('prayerList').innerHTML=prayerNames.map(n=>`<div class="habit"><div class="habit-info"><b>${n}</b></div><input class="check" type="checkbox" data-prayer="${n}" ${(data.prayers[today()]||{})[n]?'checked':''}></div>`).join('');
  $('homePrayers').innerHTML=prayerNames.map(n=>`<div class="habit"><div class="habit-info"><b>${n}</b></div><input class="check" type="checkbox" data-home-prayer="${n}" ${(data.prayers[today()]||{})[n]?'checked':''}></div>`).join('');
@@ -360,7 +365,7 @@ function render(){
  $('prayerList').querySelectorAll('[data-prayer]').forEach(e=>e.onchange=()=>{data.prayers[today()]??={};data.prayers[today()][e.dataset.prayer]=e.checked;save()});
 
  let ym=today().slice(0,7),inc=0,exp=0;data.money.filter(x=>x.date.startsWith(ym)).forEach(x=>x.type==='income'?inc+=x.amount:exp+=x.amount);$('incomeTotal').textContent=inc.toLocaleString('ru-RU')+' ₽';$('expenseTotal').textContent=exp.toLocaleString('ru-RU')+' ₽';
- $('taskPageList').innerHTML=(data.tasks[today()]||[]).map((t,i)=>({task:t,index:i})).sort((a,b)=>Number(a.task.done)-Number(b.task.done)).map(({task:t,index:i})=>`<div class="task ${t.done?'done':''}"><input class="check" type="checkbox" data-task-page="${i}" ${t.done?'checked':''}>${t.important?'<span class="task-flag" aria-label="Важная задача">🚩</span>':''}<span>${esc(t.name)}</span><button class="task-delete" type="button" data-delete-task-page="${i}" aria-label="Удалить задачу">×</button></div>`).join('')||'<div class="empty">На этот день задач пока нет.</div>';
+ $('taskPageList').innerHTML=(data.tasks[today()]||[]).map((t,i)=>({task:t,index:i})).sort((a,b)=>Number(a.task.done)-Number(b.task.done)).map(({task:t,index:i})=>`<div class="task ${t.done?'done':''}">${t.important?'<span class="task-flag" aria-label="Важная задача">🚩</span>':''}<span>${esc(t.name)}</span><input class="check" type="checkbox" data-task-page="${i}" ${t.done?'checked':''}><button class="task-delete" type="button" data-delete-task-page="${i}" aria-label="Удалить задачу">×</button></div>`).join('')||'<div class="empty">На этот день задач пока нет.</div>';
  $('taskPageList').querySelectorAll('[data-task-page]').forEach(e=>e.onchange=()=>{data.tasks[today()][+e.dataset.taskPage].done=e.checked;save()});
  $('taskPageList').querySelectorAll('[data-delete-task-page]').forEach(e=>e.onclick=async()=>{if(await confirmDelete()){data.tasks[today()].splice(+e.dataset.deleteTaskPage,1);save()}});
  $('notesList').innerHTML=data.notes.slice().reverse().map((n,i)=>`<div class="goal"><b>${esc(n.title||'Без названия')}</b><div class="muted small">${esc(n.date||'')}</div><div style="white-space:pre-wrap;margin-top:7px">${esc(n.text)}</div><button class="danger" data-delete-note="${data.notes.length-1-i}">Удалить</button></div>`).join('')||'<div class="empty">Заметок пока нет.</div>';
