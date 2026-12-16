@@ -92,6 +92,38 @@ input::placeholder,textarea::placeholder{color:#91a198}
 /* Красное выделение переключателя даты на главном экране. */
 #datePicker{background:#df5961;color:#fff;border:1px solid #c9434b;font-weight:700;accent-color:#df5961}
 #datePicker::-webkit-calendar-picker-indicator{filter:brightness(0) invert(1)}
+
+/* Синее оформление главного экрана; общий прогресс дня сохраняет прежний вид. */
+body:has(#home.active){background:#fff}
+body:has(#home.active) header{background:linear-gradient(125deg,#174f91 0%,#246fc1 58%,#397fd0 100%)}
+body:has(#home.active) nav{background:#174f91;border-top-color:#174f91}
+body:has(#home.active) nav button{color:#d7e8ff}
+body:has(#home.active) nav button.active{color:#fff}
+body:has(#home.active) .date-row input{background:#286fc0;color:#fff;border-color:#1d5ca5}
+body:has(#home.active) #datePicker::-webkit-calendar-picker-indicator{filter:brightness(0) invert(1)}
+#home .home-section-title{color:#246fc1}
+#home .card:not(.home-overview){background:linear-gradient(145deg,#286fc0,#174f91);border:1px solid #174f91;color:#fff;box-shadow:0 5px 16px #174f9120}
+#home .card:not(.home-overview) h2{color:#fff}
+#home .card:not(.home-overview) .muted,
+#home .card:not(.home-overview) .empty{color:#e0edff}
+#home .card:not(.home-overview) .task,
+#home .card:not(.home-overview) .habit{border-bottom-color:#ffffff35}
+#home .card:not(.home-overview) .check{background:#ffffff20;border-color:#c8ddfa}
+#home .card:not(.home-overview) .check:checked{background:#fff;border-color:#fff}
+#home .card:not(.home-overview) .check:checked:after{color:#174f91}
+#home .card:not(.home-overview) input:not(.check),
+#home .card:not(.home-overview) textarea{background:#fff;color:#183552;border-color:#d6e5f8}
+#home .card:not(.home-overview) input::placeholder,
+#home .card:not(.home-overview) textarea::placeholder{color:#7189a5}
+#home .card:not(.home-overview) .primary,
+#home .card:not(.home-overview) .secondary{background:#fff;color:#205b9d;border:1px solid #d6e5f8;box-shadow:none}
+#home .card:not(.home-overview) .pill{background:#ffffff20;color:#fff;border-color:#ffffff70}
+#home .card:not(.home-overview) .goal{background:#ffffff18;border:1px solid #ffffff30}
+#home .card:not(.home-overview) .progress{background:#ffffff45}
+#home .card:not(.home-overview) .progress span{background:#fff}
+#home .home-info-card{background:linear-gradient(145deg,#286fc0,#174f91)!important}
+#home .home-info-card .home-value{color:#fff}
+
 </style>
 </head>
 <body>
