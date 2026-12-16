@@ -309,7 +309,7 @@ if(!data.dayReviews||typeof data.dayReviews!=='object')data.dayReviews={};
 Object.keys(data.spiritual||{}).forEach(date=>{
  const old=data.spiritual[date]||{},converted={};
  Object.entries(old).forEach(([key,value])=>{
-  const cat=data.spiritualCategories.find(c=>c.id===key||c.name===key);
+  const cat=data.spiritualCategories.find(c=>c&&typeof c==='object'&&(c.id===key||c.name===key));
   if(cat)converted[cat.id]=value;
   else converted[key]=value;
  });
