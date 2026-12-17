@@ -237,6 +237,48 @@ nav button.active{ text-shadow:0 1px 2px #075b3b }
 #stats .stats-habit-row{padding:10px 0;border-bottom:1px solid #ffffff35}#stats .stats-habit-row:last-child{border:0}#stats .stats-habit-head{display:flex;justify-content:space-between;gap:8px;font-size:13px}#stats .stats-habit-track{height:8px;background:#ffffff35;border-radius:99px;overflow:hidden;margin-top:6px}#stats .stats-habit-fill{height:100%;background:#fff;border-radius:99px}#stats .stats-empty{font-size:12px;color:#e0edff;padding:10px 0}
 @media(max-width:370px){.stats-trend{gap:4px}.stats-trend-label{font-size:9px}.stats-calendar{gap:3px}.stats-calendar-day{padding:7px 0}}
 
+
+/* Notes workspace */
+#notes .notes-workspace{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;min-height:65vh}
+#notes .notes-top{display:flex;align-items:center;justify-content:space-between;padding:17px 16px;border-bottom:1px solid var(--line)}
+#notes .notes-top h2{margin:0;font-size:23px}
+#notes .notes-search-toggle,#notes .notes-add-folder,#notes .notes-new-button{border:0;border-radius:50%;width:40px;height:40px;background:var(--panel2);color:var(--text);font-size:25px;cursor:pointer}
+#notes .notes-split{display:grid;grid-template-columns:minmax(105px,34%) 1fr;min-height:55vh}
+#notes .notes-sidebar{border-right:1px solid var(--line);padding:13px 9px}
+#notes .notes-side-heading,#notes .notes-main-heading{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:12px}
+#notes .notes-side-heading{font-size:14px;padding:0 3px}
+#notes .notes-add-folder{width:30px;height:30px;font-size:22px;background:var(--green);color:#10221b}
+#notes .notes-folder-list{display:flex;flex-direction:column;gap:5px}
+#notes .notes-folder-item{display:flex;align-items:center;gap:6px;width:100%;padding:9px 7px;border:0;border-radius:10px;background:transparent;color:var(--text);text-align:left;font:inherit;font-size:12px;min-width:0;cursor:pointer}
+#notes .notes-folder-item.active{background:var(--panel2);font-weight:750}
+#notes .notes-folder-icon{font-size:17px;flex:none}
+#notes .notes-folder-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#notes .notes-folder-count{margin-left:auto;color:var(--muted);font-size:10px}
+#notes .notes-main{padding:13px 10px;min-width:0}
+#notes .notes-main-heading{min-height:38px}
+#notes .notes-main-heading b{font-size:15px}
+#notes .notes-new-button{background:var(--green);color:#10221b;font-size:23px;flex:none}
+#notes .notes-list{display:flex;flex-direction:column;gap:9px}
+#notes .notes-list .goal{padding:11px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);overflow-wrap:anywhere}
+#notes .notes-list .goal b{font-size:13px}
+#notes .notes-list .goal .row{gap:5px}
+#notes .notes-list .goal button,#notes .notes-list .goal select{font-size:11px;padding:7px}
+#notes .notes-editor{display:none;margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:13px;background:var(--panel2)}
+#notes .notes-editor.open{display:block}
+#notes .notes-timer{min-width:70px;display:flex;align-items:center;justify-content:center;padding:0 10px;border:1px solid var(--line);border-radius:11px;font-variant-numeric:tabular-nums;color:var(--text)}
+#notes .notes-search{margin:0 0 10px}
+#notes .notes-folder-modal{display:none;position:fixed;inset:0;z-index:1000;background:#0009;align-items:flex-end;justify-content:center}
+#notes .notes-folder-modal.open{display:flex}
+#notes .notes-folder-dialog{width:100%;max-width:520px;padding:22px 18px calc(22px + env(safe-area-inset-bottom));background:var(--panel);border-radius:22px 22px 0 0;border:1px solid var(--line)}
+#notes .notes-dialog-head{display:flex;justify-content:space-between;align-items:center;font-size:21px;margin-bottom:18px}
+#notes .notes-dialog-head button{border:0;border-radius:50%;width:36px;height:36px;background:var(--panel2);color:var(--text);font-size:25px}
+#notes .notes-picker-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 20px}
+#notes .notes-picker-row label{font-size:12px;color:var(--muted)}
+#notes .notes-picker-row select{margin-top:5px}
+#notes .notes-folder-tools{display:none}
+@media(min-width:700px){#notes .notes-split{grid-template-columns:220px 1fr}#notes .notes-folder-item{font-size:14px;padding:11px 9px}#notes .notes-main{padding:16px}}
+@media(max-width:360px){#notes .notes-split{grid-template-columns:100px 1fr}#notes .notes-folder-item{font-size:11px;padding:8px 4px}#notes .notes-main{padding:10px 7px}}
+
 </style>
 </head>
 <body>
@@ -274,7 +316,29 @@ nav button.active{ text-shadow:0 1px 2px #075b3b }
 <div class="card"><h2>Задачи</h2><div class="muted small">Задачи на выбранный день.</div><div id="taskPageList"></div><div class="row" style="margin-top:10px"><input id="taskPageInput" placeholder="Новая задача"><button class="task-priority-toggle" id="taskPagePriorityToggle" type="button" aria-pressed="false" title="Пометить задачу как важную">⚑</button><button class="primary" id="addTaskPage">+</button></div></div>
 </section>
 <section class="page" id="notes">
-<div class="card"><h2>Заметки</h2><input class="field" id="noteTitle" placeholder="Заголовок заметки"><textarea class="note" id="noteText" placeholder="Запиши важную мысль..." style="margin-top:8px"></textarea><label class="muted small" for="noteNewFolder" style="display:block;margin-top:8px">Сохранить в папку</label><select class="field" id="noteNewFolder" style="margin-top:5px"><option value="folder-general">Общее</option></select><div class="row" style="margin-top:8px;align-items:stretch"><button class="secondary" id="voiceNote" type="button" style="flex:1">🎙 Начать диктовку</button><div id="voiceTimer" style="min-width:76px;display:flex;align-items:center;justify-content:center;padding:0 12px;border:1px solid var(--line);border-radius:11px;background:var(--panel2);font-variant-numeric:tabular-nums;font-size:17px">00:00</div></div><div class="muted small" id="voiceNoteStatus" role="status" aria-live="polite" style="margin-top:5px">Голосовой ввод работает в поддерживаемом браузере.</div><button class="primary full" id="addNote" style="margin-top:8px">Сохранить заметку</button><div class="section-title">Папки заметок</div><div class="row"><input class="field" id="noteFolderName" placeholder="Название новой папки"><button class="secondary" id="addNoteFolder" type="button">Создать</button></div><div class="row" style="margin-top:8px"><select class="field" id="noteFilter"><option value="all">Все заметки</option></select></div><div class="row" style="margin-top:8px"><button class="secondary" id="renameNoteFolder" type="button" style="flex:1">Переименовать папку</button><button class="danger" id="deleteNoteFolder" type="button">Удалить папку</button></div><div class="section-title">Мои заметки</div><div id="notesList"></div></div>
+<div class="notes-workspace">
+ <div class="notes-top"><div><h2>Заметки</h2><div class="muted small">Твои идеи и записи по папкам</div></div><button class="notes-search-toggle" id="notesSearchToggle" type="button" aria-label="Поиск">⌕</button></div>
+ <div class="notes-split">
+  <aside class="notes-sidebar">
+   <div class="notes-side-heading"><b>Папки</b><button class="notes-add-folder" id="notesAddFolderOpen" type="button" aria-label="Добавить папку">＋</button></div>
+   <div id="notesFolderList" class="notes-folder-list"></div>
+  </aside>
+  <div class="notes-main">
+   <div class="notes-main-heading"><div><b id="notesSelectedTitle">Общее</b><div class="muted small" id="notesCount">0 заметок</div></div><button class="notes-new-button" id="notesNewNote" type="button">＋</button></div>
+   <input class="field notes-search" id="notesSearch" placeholder="Поиск по заметкам" style="display:none">
+   <div id="notesList" class="notes-list"></div>
+   <div class="notes-editor" id="notesEditor">
+    <input class="field" id="noteTitle" placeholder="Заголовок заметки">
+    <textarea class="note" id="noteText" placeholder="Запиши важную мысль..." style="margin-top:8px"></textarea>
+    <div class="row" style="margin-top:8px;align-items:stretch"><button class="secondary" id="voiceNote" type="button" style="flex:1">🎙 Начать диктовку</button><div id="voiceTimer" class="notes-timer">00:00</div></div>
+    <div class="muted small" id="voiceNoteStatus" role="status" aria-live="polite" style="margin-top:5px">Голосовой ввод работает в поддерживаемом браузере.</div>
+    <div class="row" style="margin-top:8px"><button class="secondary" id="notesCancelEdit" type="button" style="flex:1">Отмена</button><button class="primary" id="addNote" type="button" style="flex:1">Сохранить</button></div>
+   </div>
+  </div>
+ </div>
+ <div class="notes-folder-tools"><select class="field" id="noteFilter" aria-label="Выбранная папка" style="display:none"></select><select class="field" id="noteNewFolder" aria-label="Папка для заметки" style="display:none"></select><input id="noteFolderName" aria-label="Название новой папки" style="display:none"><button id="addNoteFolder" type="button" style="display:none">Создать</button><button id="renameNoteFolder" type="button" style="display:none">Переименовать</button><button id="deleteNoteFolder" type="button" style="display:none">Удалить</button></div>
+ <div class="notes-folder-modal" id="notesFolderModal" aria-hidden="true"><div class="notes-folder-dialog"><div class="notes-dialog-head"><b>Новая папка</b><button id="notesFolderClose" type="button">×</button></div><input class="field" id="notesFolderNameInput" placeholder="Название папки"><div class="notes-picker-row"><label>Цвет<select class="field" id="notesFolderColor"><option value="#159c9c">Бирюзовый</option><option value="#b34b75">Малиновый</option><option value="#6d83c7">Синий</option><option value="#9a7ac2">Фиолетовый</option><option value="#c18a45">Золотой</option><option value="#6e9a72">Зелёный</option></select></label><label>Иконка<select class="field" id="notesFolderIcon"><option value="📁">📁 Папка</option><option value="💡">💡 Идеи</option><option value="📚">📚 Книги</option><option value="💼">💼 Работа</option><option value="⭐">⭐ Важное</option><option value="📝">📝 Записи</option></select></label></div><button class="primary full" id="notesFolderCreate" type="button">Создать папку</button></div></div>
+</div>
 </section>
 <section class="page" id="settings">
 <div class="card"><h2>Настройки и данные</h2><div class="muted small">Резервная копия помогает перенести данные на другой телефон или восстановить их.</div><button class="secondary full" id="settingsExport" style="margin-top:12px">Экспортировать данные</button><button class="secondary full" id="settingsImport" style="margin-top:8px">Импортировать данные</button><div class="section-title">О приложении</div><div class="muted small">Мои дела · версия 1.2</div></div>
@@ -452,8 +516,16 @@ function render(){
  const folderOptions=data.noteFolders.map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('');
  $('noteNewFolder').innerHTML=folderOptions;
  filter.innerHTML='<option value="all">Все заметки</option>'+data.noteFolders.map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('');
+ if(noteFilter!=='all'&&!data.noteFolders.some(f=>f.id===noteFilter))noteFilter='all';
  filter.value=noteFilter;
- const visibleNotes=data.notes.map((n,i)=>({n,i})).filter(x=>noteFilter==='all'||x.n.folderId===noteFilter).reverse(); $('notesList').innerHTML=visibleNotes.map(({n,i})=>`<div class="goal"><b>${esc(n.title||'Без названия')}</b><div class="muted small">${esc(n.date||'')} · ${esc(data.noteFolders.find(f=>f.id===n.folderId)?.name||'Общее')}</div><div style="white-space:pre-wrap;margin-top:7px">${esc(n.text||'')}</div><div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="secondary" data-edit-note="${i}" type="button">Изменить</button><select class="field" data-move-note="${i}" style="flex:1;min-width:120px">${folderOptions}</select><button class="danger" data-delete-note="${i}" type="button">Удалить</button></div></div>`).join('')||'<div class="empty">В этой папке пока нет заметок.</div>';
+ const selectedFolder=data.noteFolders.find(f=>f.id===noteFilter)||data.noteFolders[0];
+ $('notesSelectedTitle').textContent=noteFilter==='all'?'Все заметки':(selectedFolder?.name||'Заметки');
+ $('notesCount').textContent=data.notes.filter(n=>noteFilter==='all'||n.folderId===noteFilter).length+' заметок';
+ $('notesFolderList').innerHTML='<button type="button" class="notes-folder-item '+(noteFilter==='all'?'active':'')+'" data-note-folder="all"><span class="notes-folder-icon">▤</span><span class="notes-folder-name">Все</span><span class="notes-folder-count">'+data.notes.length+'</span></button>'+data.noteFolders.map(f=>'<button type="button" class="notes-folder-item '+(noteFilter===f.id?'active':'')+'" data-note-folder="'+esc(f.id)+'"><span class="notes-folder-icon">'+esc(f.icon||'📁')+'</span><span class="notes-folder-name">'+esc(f.name)+'</span><span class="notes-folder-count">'+data.notes.filter(n=>n.folderId===f.id).length+'</span></button>').join('');
+ $('notesFolderList').querySelectorAll('[data-note-folder]').forEach(b=>b.onclick=()=>{noteFilter=b.dataset.noteFolder;render()});
+ const query=($('notesSearch').value||'').trim().toLocaleLowerCase();
+ const visibleNotes=data.notes.map((n,i)=>({n,i})).filter(x=>(noteFilter==='all'||x.n.folderId===noteFilter)&&(!query||(x.n.title+' '+x.n.text).toLocaleLowerCase().includes(query))).reverse();
+ $('notesList').innerHTML=visibleNotes.map(({n,i})=>`<div class="goal"><b>${esc(n.title||'Без названия')}</b><div class="muted small">${esc(n.date||'')}</div><div style="white-space:pre-wrap;margin-top:7px">${esc(n.text||'')}</div><div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="secondary" data-edit-note="${i}" type="button">Изменить</button><select class="field" data-move-note="${i}" style="flex:1;min-width:70px">${folderOptions}</select><button class="danger" data-delete-note="${i}" type="button">Удалить</button></div></div>`).join('')||'<div class="empty">В этой папке пока нет заметок.</div>';
  $('notesList').querySelectorAll('[data-move-note]').forEach(e=>{e.value=data.notes[+e.dataset.moveNote].folderId||'';e.onchange=()=>{data.notes[+e.dataset.moveNote].folderId=e.value||null;save()}});
  $('notesList').querySelectorAll('[data-edit-note]').forEach(e=>e.onclick=()=>{const n=data.notes[+e.dataset.editNote];const title=prompt('Заголовок заметки:',n.title||'');if(title===null)return;const body=prompt('Текст заметки:',n.text||'');if(body===null)return;n.title=title.trim();n.text=body;save()});
  $('notesList').querySelectorAll('[data-delete-note]').forEach(e=>e.onclick=async()=>{if(await confirmDelete()){data.notes.splice(+e.dataset.deleteNote,1);save()}});
@@ -536,12 +608,20 @@ if(!SpeechRecognition){
   }
  };
 }
-$('addNote').onclick=()=>{let title=$('noteTitle').value.trim(),text=$('noteText').value.trim();if(!title&&!text)return alert('Добавь заголовок или текст заметки');data.notes.push({title,text,date:today(),folderId:$('noteNewFolder').value||data.noteFolders[0].id});$('noteTitle').value='';$('noteText').value='';save()};
+$('addNote').onclick=()=>{let title=$('noteTitle').value.trim(),text=$('noteText').value.trim();if(!title&&!text)return alert('Добавь заголовок или текст заметки');data.notes.push({title,text,date:today(),folderId:noteFilter==='all'?(data.noteFolders[0]?.id||'folder-general'):noteFilter});$('noteTitle').value='';$('noteText').value='';$('notesEditor').classList.remove('open');save()};
 $('noteFilter').onchange=e=>{noteFilter=e.target.value;render()};
-$('addNoteFolder').onclick=()=>{const name=$('noteFolderName').value.trim();if(!name)return alert('Введи название папки');if(data.noteFolders.some(f=>f.name.toLocaleLowerCase()===name.toLocaleLowerCase()))return alert('Такая папка уже существует');const id='folder-'+Date.now();data.noteFolders.push({id,name});$('noteFolderName').value='';noteFilter=id;save()};
+$('addNoteFolder').onclick=()=>{const name=$('noteFolderName').value.trim();if(!name)return alert('Введи название папки');if(data.noteFolders.some(f=>f.name.toLocaleLowerCase()===name.toLocaleLowerCase()))return alert('Такая папка уже существует');const id='folder-'+Date.now();data.noteFolders.push({id,name,color:$('notesFolderColor').value,icon:$('notesFolderIcon').value});$('noteFolderName').value='';noteFilter=id;save()};
+$('notesAddFolderOpen').onclick=()=>{$('notesFolderModal').classList.add('open');$('notesFolderModal').setAttribute('aria-hidden','false');$('notesFolderNameInput').focus()};
+$('notesFolderClose').onclick=()=>{$('notesFolderModal').classList.remove('open');$('notesFolderModal').setAttribute('aria-hidden','true')};
+$('notesFolderModal').onclick=e=>{if(e.target===$('notesFolderModal'))$('notesFolderClose').click()};
+$('notesFolderCreate').onclick=()=>{const name=$('notesFolderNameInput').value.trim();if(!name)return alert('Введи название папки');if(data.noteFolders.some(f=>f.name.toLocaleLowerCase()===name.toLocaleLowerCase()))return alert('Такая папка уже существует');$('noteFolderName').value=name;$('addNoteFolder').click();$('notesFolderNameInput').value='';$('notesFolderClose').click()};
+$('notesNewNote').onclick=()=>{$('notesEditor').classList.add('open');$('noteTitle').focus()};
+$('notesCancelEdit').onclick=()=>{$('notesEditor').classList.remove('open');$('noteTitle').value='';$('noteText').value=''};
+$('notesSearchToggle').onclick=()=>{const x=$('notesSearch');x.style.display=x.style.display==='none'?'block':'none';if(x.style.display==='block')x.focus();else{x.value='';render()}};
+$('notesSearch').oninput=()=>{const list=$('notesList');const q=$('notesSearch').value.trim().toLocaleLowerCase();list.querySelectorAll('.goal').forEach(card=>card.style.display=card.textContent.toLocaleLowerCase().includes(q)?'':'none')};
 $('noteFolderName').addEventListener('keydown',e=>{if(e.key==='Enter')$('addNoteFolder').click()});
 $('renameNoteFolder').onclick=()=>{const id=$('noteFilter').value;if(!id||id==='all')return alert('Сначала выбери папку, которую нужно переименовать');const folder=data.noteFolders.find(f=>f.id===id);if(!folder)return;const name=prompt('Новое название папки:',folder.name);if(name===null)return;const clean=name.trim();if(!clean)return alert('Название не может быть пустым');if(data.noteFolders.some(f=>f.id!==id&&f.name.toLocaleLowerCase()===clean.toLocaleLowerCase()))return alert('Такая папка уже существует');folder.name=clean;save()};
-$('deleteNoteFolder').onclick=async()=>{const id=$('noteFilter').value;if(!id||id==='all')return alert('Сначала выбери папку, которую нужно удалить');const folder=data.noteFolders.find(f=>f.id===id);if(!folder)return;if(folder.name.toLocaleLowerCase()==='общее')return alert('Папку «Общее» нельзя удалить');const general=data.noteFolders.find(f=>f.name.toLocaleLowerCase()==='общее');$('deleteConfirmTitle').textContent=folder.name;const approved=await confirmDelete();$('deleteConfirmTitle').textContent='Подтвердить удаление';if(!approved)return;data.notes.forEach(n=>{if(n.folderId===id)n.folderId=general.id});data.noteFolders=data.noteFolders.filter(f=>f.id!==id);noteFilter='all';save()};
+$('deleteNoteFolder').onclick=async()=>{const id=noteFilter;if(!id||id==='all')return alert('Сначала выбери папку, которую нужно удалить');const folder=data.noteFolders.find(f=>f.id===id);if(!folder)return;if(folder.name.toLocaleLowerCase()==='общее')return alert('Папку «Общее» нельзя удалить');const general=data.noteFolders.find(f=>f.name.toLocaleLowerCase()==='общее');$('deleteConfirmTitle').textContent=folder.name;const approved=await confirmDelete();$('deleteConfirmTitle').textContent='Подтвердить удаление';if(!approved)return;data.notes.forEach(n=>{if(n.folderId===id)n.folderId=general.id});data.noteFolders=data.noteFolders.filter(f=>f.id!==id);noteFilter='all';save()};
 $('settingsExport').onclick=()=>$('exportData').click();
 $('settingsImport').onclick=()=>$('importData').click();
 $('addMoney').onclick=()=>{let a=+$('moneyAmount').value;if(!a||a<0)return alert('Введи корректную сумму');data.money.push({type:$('moneyType').value,amount:a,note:$('moneyNote').value.trim(),date:today()});$('moneyAmount').value='';$('moneyNote').value='';save()};
