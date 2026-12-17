@@ -488,7 +488,8 @@ function renderTaskPage(){
   const x=dateFromKey(date),items=Array.isArray(data.tasks[date])?data.tasks[date]:[],done=items.length>0&&items.every(t=>t.done);
   return '<button type="button" class="task-date '+(date===key?'selected ':'')+(items.length?'has-tasks ':'')+(done?'all-done':'')+'" data-task-date="'+date+'" aria-pressed="'+(date===key?'true':'false')+'"><span class="task-date-weekday">'+x.toLocaleDateString('ru-RU',{weekday:'short'})+'</span><b class="task-date-number">'+x.getDate()+'</b><span class="task-date-dot"></span></button>';
  }).join('');
- strip.querySelectorAll('[data-task-date]').forEach(btn=>btn.onclick=()=>{const scroll=strip.scrollLeft;taskSelectedDate=btn.dataset.taskDate;renderTaskPage();$('taskDateStrip').scrollLeft=scroll});\n if(!taskCalendarInitialized){const selected=strip.querySelector('.selected');if(selected)selected.scrollIntoView({block:'nearest',inline:'center'});taskCalendarInitialized=true}else strip.scrollLeft=previousScroll;
+ strip.querySelectorAll('[data-task-date]').forEach(btn=>btn.onclick=()=>{const scroll=strip.scrollLeft;taskSelectedDate=btn.dataset.taskDate;renderTaskPage();$('taskDateStrip').scrollLeft=scroll});
+ if(!taskCalendarInitialized){const selected=strip.querySelector('.selected');if(selected)selected.scrollIntoView({block:'nearest',inline:'center'});taskCalendarInitialized=true}else strip.scrollLeft=previousScroll;
  $('taskSelectedLabel').textContent=d.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
  $('taskMonthPicker').value=key.slice(0,7);
  const list=Array.isArray(data.tasks[key])?data.tasks[key]:[];
