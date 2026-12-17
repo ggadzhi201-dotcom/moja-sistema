@@ -257,7 +257,7 @@ nav button.active{ text-shadow:0 1px 2px #075b3b }
 #notes .notes-main{padding:13px 10px;min-width:0}
 #notes .notes-main-heading{min-height:38px}
 #notes .notes-main-heading b{font-size:15px}
-#notes .notes-new-button{background:var(--green);color:#10221b;font-size:23px;flex:none}
+#notes .notes-new-button{background:var(--green);color:#10221b;font-size:23px;flex:none}#notes .notes-heading-actions{display:flex;align-items:center;gap:5px}#notes .notes-action{border:1px solid var(--line);border-radius:9px;width:30px;height:30px;background:var(--panel2);color:var(--muted);font-size:17px}
 #notes .notes-list{display:flex;flex-direction:column;gap:9px}
 #notes .notes-list .goal{padding:11px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);overflow-wrap:anywhere}
 #notes .notes-list .goal b{font-size:13px}
@@ -324,7 +324,7 @@ nav button.active{ text-shadow:0 1px 2px #075b3b }
    <div id="notesFolderList" class="notes-folder-list"></div>
   </aside>
   <div class="notes-main">
-   <div class="notes-main-heading"><div><b id="notesSelectedTitle">Общее</b><div class="muted small" id="notesCount">0 заметок</div></div><button class="notes-new-button" id="notesNewNote" type="button">＋</button></div>
+   <div class="notes-main-heading"><div><b id="notesSelectedTitle">Общее</b><div class="muted small" id="notesCount">0 заметок</div></div><div class="notes-heading-actions"><button class="notes-action" id="notesRenameFolder" type="button" aria-label="Переименовать папку">✎</button><button class="notes-action" id="notesDeleteFolder" type="button" aria-label="Удалить папку">×</button><button class="notes-new-button" id="notesNewNote" type="button" aria-label="Новая заметка">＋</button></div></div>
    <input class="field notes-search" id="notesSearch" placeholder="Поиск по заметкам" style="display:none">
    <div id="notesList" class="notes-list"></div>
    <div class="notes-editor" id="notesEditor">
@@ -615,7 +615,7 @@ $('notesAddFolderOpen').onclick=()=>{$('notesFolderModal').classList.add('open')
 $('notesFolderClose').onclick=()=>{$('notesFolderModal').classList.remove('open');$('notesFolderModal').setAttribute('aria-hidden','true')};
 $('notesFolderModal').onclick=e=>{if(e.target===$('notesFolderModal'))$('notesFolderClose').click()};
 $('notesFolderCreate').onclick=()=>{const name=$('notesFolderNameInput').value.trim();if(!name)return alert('Введи название папки');if(data.noteFolders.some(f=>f.name.toLocaleLowerCase()===name.toLocaleLowerCase()))return alert('Такая папка уже существует');$('noteFolderName').value=name;$('addNoteFolder').click();$('notesFolderNameInput').value='';$('notesFolderClose').click()};
-$('notesNewNote').onclick=()=>{$('notesEditor').classList.add('open');$('noteTitle').focus()};
+$('notesNewNote').onclick=()=>{$('notesEditor').classList.add('open');$('noteTitle').focus()};$('notesRenameFolder').onclick=()=>{$('renameNoteFolder').click()};$('notesDeleteFolder').onclick=()=>{$('deleteNoteFolder').click()};
 $('notesCancelEdit').onclick=()=>{$('notesEditor').classList.remove('open');$('noteTitle').value='';$('noteText').value=''};
 $('notesSearchToggle').onclick=()=>{const x=$('notesSearch');x.style.display=x.style.display==='none'?'block':'none';if(x.style.display==='block')x.focus();else{x.value='';render()}};
 $('notesSearch').oninput=()=>{const list=$('notesList');const q=$('notesSearch').value.trim().toLocaleLowerCase();list.querySelectorAll('.goal').forEach(card=>card.style.display=card.textContent.toLocaleLowerCase().includes(q)?'':'none')};
