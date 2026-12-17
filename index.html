@@ -404,11 +404,8 @@ function render(){
 $('saveDayReview').onclick=()=>{data.dayReviews[today()]=$('dayReview').value.trim();localStorage.setItem('my-system-data',JSON.stringify(data));$('dayReviewStatus').textContent='Итог дня сохранён.'};
 $('addHabit').onclick=()=>{let n=$('habitName').value.trim();if(!n)return;let colors=['#65b99a','#83a9e8','#b39ae8','#d6b879','#df8c8c'];data.habits.push({id:Date.now(),name:n,cat:'Другое',color:colors[data.habits.length%colors.length]});$('habitName').value='';save()};
 
-$('taskPriorityToggle').onclick=()=>{const active=$('taskPriorityToggle').classList.toggle('active');$('taskPriorityToggle').setAttribute('aria-pressed',String(active))};
 $('taskPagePriorityToggle').onclick=()=>{const active=$('taskPagePriorityToggle').classList.toggle('active');$('taskPagePriorityToggle').setAttribute('aria-pressed',String(active))};
 function resetTaskPriority(id){$(id).classList.remove('active');$(id).setAttribute('aria-pressed','false')}
-$('addTask').onclick=()=>{let n=$('taskInput').value.trim();if(!n)return;data.tasks[today()]??=[];data.tasks[today()].push({name:n,done:false,important:$('taskPriorityToggle').classList.contains('active')});$('taskInput').value='';resetTaskPriority('taskPriorityToggle');save()};
-$('taskInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('addTask').click()});
 $('addTaskPage').onclick=()=>{let n=$('taskPageInput').value.trim();if(!n)return;data.tasks[today()]??=[];data.tasks[today()].push({name:n,done:false,important:$('taskPagePriorityToggle').classList.contains('active')});$('taskPageInput').value='';resetTaskPriority('taskPagePriorityToggle');save()};
 $('taskPageInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('addTaskPage').click()});
 // Голосовая диктовка заметок через Web Speech API браузера.
