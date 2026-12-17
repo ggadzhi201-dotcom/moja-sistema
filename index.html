@@ -225,6 +225,18 @@ nav button.active{ text-shadow:0 1px 2px #075b3b }
 /* Более крупный и заметный текст задач, особенно после выполнения. */
 #homeTasks .task>span:not(.task-flag),#taskPageList .task>span:not(.task-flag){font-size:17px;line-height:1.4}
 #homeTasks .task.done span:not(.task-flag),#taskPageList .task.done span:not(.task-flag){text-decoration-thickness:2px;text-decoration-color:#df303b}
+
+/* Автономная статистика: графики строятся локально, без внешних библиотек. */
+.stats-periods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0 17px}.stats-periods button{padding:9px 5px;font-size:12px}.stats-periods button.active{background:#fff!important;color:#174f91!important;border:2px solid #fff!important;box-shadow:0 0 0 2px #8fc2f5}
+.stats-main-score{display:flex;align-items:baseline;gap:10px;margin:6px 0}.stats-main-score b{font-size:38px;line-height:1.15;color:#fff}.stats-main-score span{font-size:12px;color:#e0edff}.stats-main-progress{height:10px;background:#ffffff45;margin:10px 0 15px}.stats-main-progress span{background:#fff}
+.stats-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stats-summary-grid .stat{background:#ffffff18!important;border:1px solid #ffffff35!important}.stats-summary-grid .stat b{color:#fff!important}.stats-summary-grid .stat small{color:#e0edff!important}
+.stats-trend{height:155px;display:flex;align-items:flex-end;justify-content:space-between;gap:7px;padding:12px 2px 0}.stats-trend-item{height:100%;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px}.stats-trend-value{font-size:10px;color:#fff;white-space:nowrap}.stats-trend-track{height:105px;width:100%;max-width:28px;background:#ffffff25;border-radius:7px 7px 3px 3px;display:flex;align-items:flex-end;overflow:hidden}.stats-trend-fill{width:100%;background:#fff;border-radius:7px 7px 3px 3px;min-height:2px}.stats-trend-label{font-size:10px;color:#e0edff;white-space:nowrap}
+.stats-direction{margin:13px 0}.stats-direction-head{display:flex;justify-content:space-between;gap:8px;font-size:13px}.stats-direction-track{height:9px;background:#ffffff35;border-radius:99px;overflow:hidden;margin-top:7px}.stats-direction-fill{height:100%;background:#fff;border-radius:99px}
+.stats-month{max-width:155px;padding:8px!important}.stats-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:13px}.stats-calendar-head,.stats-calendar-day{min-width:0;text-align:center;font-size:11px}.stats-calendar-head{color:#e0edff;padding:4px 0}.stats-calendar-day{border:0;border-radius:8px;padding:8px 0;color:#fff;background:#ffffff22;font:inherit}.stats-calendar-day.high{background:#176b4b}.stats-calendar-day.medium{background:#b18a36}.stats-calendar-day.low{background:#b94a50}.stats-calendar-day.none{background:#ffffff25}.stats-calendar-day.future{opacity:.22}
+.stats-calendar-day.selected{outline:2px solid #fff;outline-offset:1px}.stats-legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:13px}.stats-legend span{display:flex;align-items:center;gap:5px;font-size:10px;color:#e0edff}.stats-dot{width:9px;height:9px;border-radius:3px;display:inline-block}.stats-dot.high{background:#176b4b}.stats-dot.medium{background:#b18a36}.stats-dot.low{background:#b94a50}.stats-dot.none{background:#ffffff45}
+#stats .stats-habit-row{padding:10px 0;border-bottom:1px solid #ffffff35}#stats .stats-habit-row:last-child{border:0}#stats .stats-habit-head{display:flex;justify-content:space-between;gap:8px;font-size:13px}#stats .stats-habit-track{height:8px;background:#ffffff35;border-radius:99px;overflow:hidden;margin-top:6px}#stats .stats-habit-fill{height:100%;background:#fff;border-radius:99px}#stats .stats-empty{font-size:12px;color:#e0edff;padding:10px 0}
+@media(max-width:370px){.stats-trend{gap:4px}.stats-trend-label{font-size:9px}.stats-calendar{gap:3px}.stats-calendar-day{padding:7px 0}}
+
 </style>
 </head>
 <body>
@@ -268,8 +280,15 @@ nav button.active{ text-shadow:0 1px 2px #075b3b }
 <div class="card"><h2>Настройки и данные</h2><div class="muted small">Резервная копия помогает перенести данные на другой телефон или восстановить их.</div><button class="secondary full" id="settingsExport" style="margin-top:12px">Экспортировать данные</button><button class="secondary full" id="settingsImport" style="margin-top:8px">Импортировать данные</button><div class="section-title">О приложении</div><div class="muted small">Мои дела · версия 1.2</div></div>
 </section>
 <section class="page" id="stats">
-<div class="card"><h2>Моя статистика</h2><div class="grid"><div class="stat"><b id="statToday">0%</b><small>Сегодня</small></div><div class="stat"><b id="stat7">0%</b><small>7 дней</small></div><div class="stat"><b id="stat30">0%</b><small>30 дней</small></div><div class="stat"><b id="statDone">0</b><small>Отметок всего</small></div></div></div>
-<div class="card"><h2>История за 7 дней</h2><div id="history7"></div></div>
+<div class="card"><div class="home-card-heading"><h2>Моя дисциплина</h2><span class="pill">Личная статистика</span></div>
+<div class="stats-periods" role="group" aria-label="Период статистики"><button type="button" class="secondary active" data-stats-period="7">7 дней</button><button type="button" class="secondary" data-stats-period="30">30 дней</button><button type="button" class="secondary" data-stats-period="all">Всё время</button></div>
+<div class="stats-main-score"><b id="statsOverall">0%</b><span>Среднее выполнение</span></div><div class="progress stats-main-progress"><span id="statsOverallBar"></span></div>
+<div class="grid stats-summary-grid"><div class="stat"><b id="statsDone">0</b><small>Выполнено действий</small></div><div class="stat"><b id="statsTotal">0</b><small>Всего запланировано</small></div><div class="stat"><b id="statsActiveDays">0</b><small>Дней в периоде</small></div><div class="stat"><b id="statsPerfectDays">0</b><small>Дней на 100%</small></div></div><div class="muted small" id="statsPeriodCaption" style="margin-top:10px"></div></div>
+<div class="card"><h2>Динамика дисциплины</h2><div class="muted small">Результат по дням за последнюю неделю.</div><div id="statsTrend" class="stats-trend"></div></div>
+<div class="card"><h2>Результаты по направлениям</h2><div id="statsDirections" class="stats-directions"></div></div>
+<div class="card"><h2>Результаты каждой привычки</h2><div class="muted small">Процент отмеченных дней за выбранный период.</div><div id="statsHabits"></div></div>
+<div class="card"><div class="home-card-heading"><h2>Календарь дисциплины</h2><input id="statsMonth" class="field stats-month" type="month" aria-label="Выбрать месяц"></div><div class="stats-calendar" id="statsCalendar"></div><div class="stats-legend"><span><i class="stats-dot high"></i>85–100%</span><span><i class="stats-dot medium"></i>50–84%</span><span><i class="stats-dot low"></i>1–49%</span><span><i class="stats-dot none"></i>0%</span></div><div class="muted small" id="statsCalendarHint" style="margin-top:8px">Нажми на день, чтобы посмотреть результат.</div></div>
+<div class="card"><h2>Личные рекорды</h2><div class="grid stats-summary-grid"><div class="stat"><b id="statsBestDay">0%</b><small>Лучший день</small></div><div class="stat"><b id="statsStreak">0</b><small>Дней подряд от 85%</small></div></div></div>
 <div class="card"><h2>Резервная копия</h2><div class="muted small">Скачай файл, чтобы сохранить данные отдельно или перенести их на другой телефон.</div><button class="secondary full" id="exportData" style="margin-top:10px">Экспортировать данные</button><label class="secondary full" style="display:block;text-align:center;margin-top:8px">Импортировать данные<input id="importData" type="file" accept="application/json" hidden></label></div>
 </section>
 <div class="footer">Мои дела · ВЕРСИЯ 1.2</div>
@@ -283,7 +302,7 @@ nav button.active{ text-shadow:0 1px 2px #075b3b }
 <button data-more><span class="ico">•••</span>Ещё</button>
 </nav>
 <div class="more-menu" id="moreMenu">
-<button data-open-page="stats">▥　Итоги</button>
+<button data-open-page="stats">▥　Статистика</button>
 <button data-open-page="finance">₽　Финансы</button>
 <button data-open-page="books">▤　Книги</button>
 <button data-open-page="goals">◎　Цели</button>
@@ -349,6 +368,60 @@ function habitHTML(h,withDelete=false,readOnly=false){return `<div class="habit"
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function bindChecks(root){root.querySelectorAll('[data-check]').forEach(el=>el.addEventListener('change',()=>{data.checks[today()]??={};data.checks[today()][el.dataset.check]=el.checked;save()}))}
 
+
+/* Статистика рассчитывается из локальных данных приложения. */
+let statsPeriod='7';
+const localDateKey=d=>{const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return y+'-'+m+'-'+day};
+function dateFromKey(key){return new Date(key+'T12:00:00')}
+function shiftDateKey(key,offset){const d=dateFromKey(key);d.setDate(d.getDate()+offset);return localDateKey(d)}
+function statsDaily(key){
+ const hs=data.habits.length,ps=5,ts=Array.isArray(data.tasks[key])?data.tasks[key]:[];
+ const hd=data.habits.filter(h=>!!((data.checks[key]||{})[h.id])).length;
+ const pd=['Фаджр','Зухр','Аср','Магриб','Иша'].filter(n=>!!((data.prayers[key]||{})[n])).length;
+ const td=ts.filter(t=>t&&t.done).length,total=hs+ps+ts.length,done=hd+pd+td;
+ return {habitsDone:hd,habitsTotal:hs,prayersDone:pd,prayersTotal:ps,tasksDone:td,tasksTotal:ts.length,done,total,pct:total?Math.round(done/total*100):0};
+}
+function statsDateRange(){
+ const anchor=localDateKey(new Date());
+ if(statsPeriod==='all'){
+  const keys=[...Object.keys(data.checks||{}),...Object.keys(data.prayers||{}),...Object.keys(data.tasks||{})].filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)).sort();
+  const start=keys[0]||anchor,days=[],limit=3650;let key=start;
+  while(key<=anchor&&days.length<limit){days.push(key);key=shiftDateKey(key,1)}
+  return days.length?days:[anchor];
+ }
+ const count=Number(statsPeriod)||7,days=[];
+ for(let i=count-1;i>=0;i--)days.push(shiftDateKey(anchor,-i));
+ return days;
+}
+function renderStats(){
+ const dates=statsDateRange(),daily=dates.map(k=>({date:k,...statsDaily(k)}));
+ const done=daily.reduce((a,x)=>a+x.done,0),total=daily.reduce((a,x)=>a+x.total,0),overall=total?Math.round(done/total*100):0;
+ $('statsOverall').textContent=overall+'%';$('statsOverallBar').style.width=overall+'%';
+ $('statsDone').textContent=done.toLocaleString('ru-RU');$('statsTotal').textContent=total.toLocaleString('ru-RU');
+ $('statsActiveDays').textContent=dates.length;$('statsPerfectDays').textContent=daily.filter(x=>x.total>0&&x.pct===100).length;
+ $('statsPeriodCaption').textContent=statsPeriod==='all'?'За всё время с первой сохранённой отметки':statsPeriod==='7'?'За последние 7 календарных дней':'За последние 30 календарных дней';
+ const anchor=localDateKey(new Date()),trendDates=Array.from({length:7},(_,i)=>shiftDateKey(anchor,i-6));
+ $('statsTrend').innerHTML=trendDates.map(k=>{const x=statsDaily(k),height=x.total?x.pct:0,label=dateFromKey(k).toLocaleDateString('ru-RU',{weekday:'short'});return `<div class="stats-trend-item"><span class="stats-trend-value">${height}%</span><div class="stats-trend-track"><div class="stats-trend-fill" style="height:${height}%"></div></div><span class="stats-trend-label">${label}</span></div>`}).join('');
+ const hDone=daily.reduce((a,x)=>a+x.habitsDone,0),hTotal=daily.reduce((a,x)=>a+x.habitsTotal,0),pDone=daily.reduce((a,x)=>a+x.prayersDone,0),pTotal=daily.reduce((a,x)=>a+x.prayersTotal,0),tDone=daily.reduce((a,x)=>a+x.tasksDone,0),tTotal=daily.reduce((a,x)=>a+x.tasksTotal,0);
+ const dirs=[['Привычки',hDone,hTotal],['Намаз',pDone,pTotal],['Задачи',tDone,tTotal]];
+ $('statsDirections').innerHTML=dirs.map(([name,n,d])=>{const pct=d?Math.round(n/d*100):0;return `<div class="stats-direction"><div class="stats-direction-head"><span>${name} · ${n} из ${d}</span><b>${d?pct+'%':'—'}</b></div><div class="stats-direction-track"><div class="stats-direction-fill" style="width:${pct}%"></div></div></div>`}).join('');
+ $('statsHabits').innerHTML=data.habits.map(h=>{const n=daily.filter(x=>!!((data.checks[x.date]||{})[h.id])).length,d=dates.length,pct=d?Math.round(n/d*100):0;return `<div class="stats-habit-row"><div class="stats-habit-head"><span>${esc(h.name)}</span><b>${pct}% · ${n}/${d}</b></div><div class="stats-habit-track"><div class="stats-habit-fill" style="width:${pct}%"></div></div></div>`}).join('')||'<div class="stats-empty">Пока нет добавленных привычек.</div>';
+ const monthInput=$('statsMonth'),month=monthInput.value||localDateKey(new Date()).slice(0,7);if(!monthInput.value)monthInput.value=month;
+ const first=dateFromKey(month+'-01'),offset=(first.getDay()+6)%7,daysInMonth=new Date(first.getFullYear(),first.getMonth()+1,0).getDate(),todayKey=localDateKey(new Date());
+ let calendar='<div class="stats-calendar-head">Пн</div><div class="stats-calendar-head">Вт</div><div class="stats-calendar-head">Ср</div><div class="stats-calendar-head">Чт</div><div class="stats-calendar-head">Пт</div><div class="stats-calendar-head">Сб</div><div class="stats-calendar-head">Вс</div>';
+ for(let i=0;i<offset;i++)calendar+='<span></span>';
+ for(let day=1;day<=daysInMonth;day++){const key=month+'-'+String(day).padStart(2,'0'),x=statsDaily(key),future=key>todayKey,level=future?'future':x.pct>=85?'high':x.pct>=50?'medium':x.pct>0?'low':'none';calendar+=`<button type="button" class="stats-calendar-day ${level}" data-stats-date="${key}" ${future?'disabled':''} title="${key}: ${x.pct}%">${day}</button>`}
+ $('statsCalendar').innerHTML=calendar;
+ $('statsCalendar').querySelectorAll('[data-stats-date]').forEach(b=>b.onclick=()=>{const x=statsDaily(b.dataset.statsDate);$('statsCalendarHint').textContent=dateFromKey(b.dataset.statsDate).toLocaleDateString('ru-RU',{day:'numeric',month:'long'})+': '+x.pct+'% · выполнено '+x.done+' из '+x.total+' действий.';$('statsCalendar').querySelectorAll('.selected').forEach(el=>el.classList.remove('selected'));b.classList.add('selected')});
+ $('statsCalendarHint').textContent='Нажми на день, чтобы посмотреть результат.';
+ const best=daily.reduce((a,x)=>x.pct>a.pct?x:a,{pct:0});let streak=0,maxStreak=0,previous=null;
+ for(const x of daily){if(x.total>0&&x.pct>=85){streak=previous&&shiftDateKey(previous,1)===x.date?streak+1:1;maxStreak=Math.max(maxStreak,streak)}else streak=0;previous=x.date}
+ $('statsBestDay').textContent=(best.pct||0)+'%';$('statsStreak').textContent=maxStreak;
+ document.querySelectorAll('[data-stats-period]').forEach(b=>b.classList.toggle('active',b.dataset.statsPeriod===statsPeriod));
+}
+document.querySelectorAll('[data-stats-period]').forEach(b=>b.onclick=()=>{statsPeriod=b.dataset.statsPeriod;renderStats()});
+$('statsMonth').addEventListener('change',renderStats);
+
 function render(){
  const prayerNames=['Фаджр','Зухр','Аср','Магриб','Иша'];
  const prayersDone=prayerNames.filter(n=>(data.prayers[today()]||{})[n]).length;
@@ -398,8 +471,7 @@ function render(){
  $('goalList').querySelectorAll('[data-goal-task-done]').forEach(e=>e.onchange=()=>{data.goals[+e.dataset.goalTaskDone].tasks[+e.dataset.taskIndex].done=e.checked;save()});
  $('goalList').querySelectorAll('[data-goal-task-delete]').forEach(e=>e.onclick=async()=>{if(await confirmDelete()){data.goals[+e.dataset.goalTaskDelete].tasks.splice(+e.dataset.taskIndex,1);save()}});
  $('goalList').querySelectorAll('[data-delgoal]').forEach(e=>e.onclick=async()=>{if(await confirmDelete()){data.goals.splice(+e.dataset.delgoal,1);save()}});
- $('statToday').textContent=pctFor(today())+'%';$('stat7').textContent=rangePct(7)+'%';$('stat30').textContent=rangePct(30)+'%';$('statDone').textContent=Object.values(data.checks).reduce((a,x)=>a+Object.values(x).filter(Boolean).length,0);
- $('history7').innerHTML=Array.from({length:7},(_,i)=>{let d=new Date(today()+'T12:00:00');d.setDate(d.getDate()-i);let k=d.toISOString().slice(0,10),v=pctFor(k);return `<div class="task"><span>${d.toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'short'})}</span><b>${v}%</b></div>`}).join('');
+ renderStats();
 }
 $('saveDayReview').onclick=()=>{data.dayReviews[today()]=$('dayReview').value.trim();localStorage.setItem('my-system-data',JSON.stringify(data));$('dayReviewStatus').textContent='Итог дня сохранён.'};
 $('addHabit').onclick=()=>{let n=$('habitName').value.trim();if(!n)return;let colors=['#65b99a','#83a9e8','#b39ae8','#d6b879','#df8c8c'];data.habits.push({id:Date.now(),name:n,cat:'Другое',color:colors[data.habits.length%colors.length]});$('habitName').value='';save()};
