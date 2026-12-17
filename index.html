@@ -451,7 +451,7 @@ function render(){
  const filter=$('noteFilter');
  const folderOptions=data.noteFolders.map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('');
  $('noteNewFolder').innerHTML=folderOptions;
- filter.innerHTML='<option value="all">Все заметки ('+data.notes.length+')</option>'+data.noteFolders.map(f=>`<option value="${esc(f.id)}">${esc(f.name)} ('+data.notes.filter(n=>n.folderId===f.id).length+')</option>`).join('');
+ filter.innerHTML='<option value="all">Все заметки</option>'+data.noteFolders.map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('');
  filter.value=noteFilter;
  const visibleNotes=data.notes.map((n,i)=>({n,i})).filter(x=>noteFilter==='all'||x.n.folderId===noteFilter).reverse(); $('notesList').innerHTML=visibleNotes.map(({n,i})=>`<div class="goal"><b>${esc(n.title||'Без названия')}</b><div class="muted small">${esc(n.date||'')} · ${esc(data.noteFolders.find(f=>f.id===n.folderId)?.name||'Общее')}</div><div style="white-space:pre-wrap;margin-top:7px">${esc(n.text||'')}</div><div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="secondary" data-edit-note="${i}" type="button">Изменить</button><select class="field" data-move-note="${i}" style="flex:1;min-width:120px">${folderOptions}</select><button class="danger" data-delete-note="${i}" type="button">Удалить</button></div></div>`).join('')||'<div class="empty">В этой папке пока нет заметок.</div>';
  $('notesList').querySelectorAll('[data-move-note]').forEach(e=>{e.value=data.notes[+e.dataset.moveNote].folderId||'';e.onchange=()=>{data.notes[+e.dataset.moveNote].folderId=e.value||null;save()}});
