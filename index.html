@@ -237,6 +237,41 @@ nav button.active{ text-shadow:0 1px 2px #075b3b }
 #stats .stats-habit-row{padding:10px 0;border-bottom:1px solid #ffffff35}#stats .stats-habit-row:last-child{border:0}#stats .stats-habit-head{display:flex;justify-content:space-between;gap:8px;font-size:13px}#stats .stats-habit-track{height:8px;background:#ffffff35;border-radius:99px;overflow:hidden;margin-top:6px}#stats .stats-habit-fill{height:100%;background:#fff;border-radius:99px}#stats .stats-empty{font-size:12px;color:#e0edff;padding:10px 0}
 @media(max-width:370px){.stats-trend{gap:4px}.stats-trend-label{font-size:9px}.stats-calendar{gap:3px}.stats-calendar-day{padding:7px 0}}
 
+
+/* Система целей 9×9 — вложенные страницы в стиле Notion */
+.life-goals-layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:14px;align-items:start}
+.life-sidebar{background:#f7faf8;border:1px solid var(--line);border-radius:16px;padding:12px;position:sticky;top:12px}
+.life-sidebar-title{font-size:10px;font-weight:800;letter-spacing:1.4px;color:var(--muted);padding:5px 7px 10px}
+.life-area-link{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:transparent;border:0;border-radius:10px;padding:10px 9px;color:var(--text);font:inherit;font-size:13px;cursor:pointer}
+.life-area-link.active{background:#e5f0ff;color:#205fa7;font-weight:750}
+.life-area-link .life-area-number{font-size:10px;color:var(--muted);min-width:19px}
+.life-content{min-width:0}
+.life-hero{background:linear-gradient(125deg,#174f91,#286fc0);color:#fff;border:0}
+.life-hero .muted{color:#e2edff}
+.life-hero h2{color:#fff}
+.life-progress{height:9px;background:#ffffff45;border-radius:99px;overflow:hidden;margin-top:8px}
+.life-progress span{display:block;height:100%;background:#fff;border-radius:99px}
+.life-area-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.life-subgoal{border:1px solid var(--line);background:#fff;border-radius:13px;margin:9px 0;overflow:hidden}
+.life-subgoal-head{display:flex;align-items:center;gap:9px;padding:12px;cursor:pointer}
+.life-subgoal-head strong{font-size:13px;flex:1;min-width:0}
+.life-subgoal-head .life-pct{font-size:11px;color:#246fc1;font-weight:750}
+.life-subgoal-body{padding:0 12px 13px;border-top:1px solid #e8eee9}
+.life-subgoal-body input,.life-subgoal-body textarea{margin-top:9px}
+.life-task-line{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #edf1ee;font-size:13px}
+.life-task-line span{flex:1;min-width:0;overflow-wrap:anywhere}
+.life-task-line.done span{text-decoration:line-through;color:#819188}
+.life-task-add{display:flex;gap:7px;margin-top:10px}
+.life-task-add input{flex:1;min-width:0}
+.life-empty{padding:15px;border:1px dashed #cbd9d0;border-radius:12px;color:var(--muted);font-size:12px;text-align:center}
+.life-crumb{font-size:11px;color:var(--muted);margin-bottom:8px}
+.life-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.life-summary .stat{padding:10px}
+.life-edit-btn{border:1px solid #d9e5f7;background:#f2f7ff;color:#246fc1;border-radius:9px;padding:7px 9px;font-size:11px;font-weight:700}
+.life-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.life-actions button{flex:1}
+@media(max-width:650px){.life-goals-layout{grid-template-columns:1fr}.life-sidebar{position:static}.life-sidebar-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}.life-area-link{padding:8px 6px;font-size:11px}.life-summary{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
 </style>
 </head>
 <body>
@@ -267,6 +302,40 @@ nav button.active{ text-shadow:0 1px 2px #075b3b }
 <section class="page" id="books">
 <div class="card"><h2>Мои книги</h2><div class="muted small">Добавляй книги, которые планируешь прочитать, и отмечай прочитанные.</div><input class="field" id="bookTitle" placeholder="Название книги"><input class="field" id="bookAuthor" placeholder="Имя автора" style="margin-top:8px"><button class="primary full" id="addBook" style="margin-top:9px">Добавить книгу</button><div class="section-title">Мой список</div><div id="booksList"></div></div>
 </section>
+
+<section class="page" id="lifeGoals">
+ <div class="card life-hero">
+  <div class="muted small">МОЯ СИСТЕМА · ПЛАНИРОВАНИЕ 9 × 9</div>
+  <h2 style="font-size:21px;margin:7px 0" id="lifeMainTitle">Моя главная цель</h2>
+  <div class="muted small">Одна главная цель · 8 направлений · 64 подцели</div>
+  <div class="life-progress"><span id="lifeMainProgress" style="width:0%"></span></div>
+  <div class="row" style="justify-content:space-between;margin-top:8px"><span class="small" id="lifeMainProgressText">0% выполнено</span><button class="life-edit-btn" id="lifeEditMain" type="button">Изменить цель</button></div>
+ </div>
+ <div class="life-summary">
+  <div class="stat"><b id="lifeAreaCount">8</b><small>Направлений</small></div>
+  <div class="stat"><b id="lifeSubgoalCount">64</b><small>Подцелей</small></div>
+  <div class="stat"><b id="lifeTaskCount">0</b><small>Действий</small></div>
+ </div>
+ <div class="life-goals-layout">
+  <aside class="life-sidebar">
+   <div class="life-sidebar-title">МОИ НАПРАВЛЕНИЯ</div>
+   <div class="life-sidebar-list" id="lifeAreaNav"></div>
+  </aside>
+  <div class="life-content">
+   <div class="card">
+    <div class="life-crumb">Моя главная цель / <span id="lifeCrumbArea">Здоровье и тело</span></div>
+    <div class="life-area-head"><div style="min-width:0;flex:1"><h2 id="lifeAreaTitle" style="font-size:19px;margin:0 0 5px">Здоровье и тело</h2><div class="muted small" id="lifeAreaMeta">8 подцелей · 0% выполнено</div></div><button class="life-edit-btn" id="lifeEditArea" type="button">Переименовать</button></div>
+    <div class="progress"><span id="lifeAreaProgress" style="width:0%"></span></div>
+   </div>
+   <div class="card">
+    <div class="home-card-heading"><h2>Подцели направления</h2><span class="pill">8 страниц</span></div>
+    <div class="muted small" style="margin-bottom:10px">Нажми на подцель, чтобы раскрыть её страницу, добавить описание, срок и конкретные действия.</div>
+    <div id="lifeSubgoalList"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
 <section class="page" id="goals">
 <div class="card"><h2>Мои цели</h2><div class="muted small">Добавь цель, затем составь список конкретных задач. Процент будет рассчитываться автоматически.</div><input class="field" id="goalName" placeholder="Название моей цели"><button class="primary full" id="addGoal" style="margin-top:8px">Добавить цель</button><div id="goalList"></div></div>
 </section>
@@ -305,7 +374,7 @@ nav button.active{ text-shadow:0 1px 2px #075b3b }
 <button data-open-page="stats">▥　Статистика</button>
 <button data-open-page="finance">₽　Финансы</button>
 <button data-open-page="books">▤　Книги</button>
-<button data-open-page="goals">◎　Цели</button>
+<button data-open-page="lifeGoals">▦　Система целей 9×9</button>\n<button data-open-page="goals">◎　Список целей</button>
 
 <button data-open-page="settings">⚙　Настройки</button>
 </div>
@@ -324,6 +393,18 @@ const defaultSpiritualCategories=['Чтение Корана','Изучение 
 let data={habits:defaults.map((x,i)=>({id:i+1,name:x[0],cat:x[1],color:x[2]})),checks:{},tasks:{},prayers:{},spiritual:{},spiritualCategories:defaultSpiritualCategories,money:[],workouts:[],health:{},studies:[],goals:[]};
 try{const saved=JSON.parse(localStorage.getItem('my-system-data'));if(saved)data={...data,...saved}}catch(e){}
 if(!Array.isArray(data.goals))data.goals=[];
+
+const lifeAreaNames=['Здоровье и тело','Финансы и капитал','Образование и мышление','Карьера и профессия','Предпринимательство','Вера и духовность','Семья и отношения','Личностное развитие'];
+if(!data.lifeGoalSystem||!Array.isArray(data.lifeGoalSystem.areas)){
+ data.lifeGoalSystem={mainTitle:'Моя главная цель',areas:lifeAreaNames.map((name,i)=>({id:'area-'+(i+1),name,subgoals:Array.from({length:8},(_,j)=>({id:'sub-'+(i+1)+'-'+(j+1),name:'Подцель '+(j+1),description:'',due:'',tasks:[]}))}))};
+}
+data.lifeGoalSystem.mainTitle=data.lifeGoalSystem.mainTitle||'Моя главная цель';
+data.lifeGoalSystem.areas=data.lifeGoalSystem.areas.slice(0,8);
+while(data.lifeGoalSystem.areas.length<8){const i=data.lifeGoalSystem.areas.length;data.lifeGoalSystem.areas.push({id:'area-'+(i+1),name:lifeAreaNames[i],subgoals:[]});}
+data.lifeGoalSystem.areas.forEach((a,i)=>{a.id=a.id||'area-'+(i+1);a.name=a.name||lifeAreaNames[i];if(!Array.isArray(a.subgoals))a.subgoals=[];a.subgoals=a.subgoals.slice(0,8);while(a.subgoals.length<8){const j=a.subgoals.length;a.subgoals.push({id:'sub-'+(i+1)+'-'+(j+1),name:'Подцель '+(j+1),description:'',due:'',tasks:[]});}a.subgoals.forEach((g,j)=>{g.id=g.id||'sub-'+(i+1)+'-'+(j+1);g.name=g.name||('Подцель '+(j+1));g.description=g.description||'';g.due=g.due||'';if(!Array.isArray(g.tasks))g.tasks=[];});});
+let lifeSelectedArea=0;
+let lifeExpandedSubgoal=null;
+
 data.goals.forEach(g=>{if(!Array.isArray(g.tasks))g.tasks=[];});
 if(!Array.isArray(data.spiritualCategories)||!data.spiritualCategories.length){
  data.spiritualCategories=defaultSpiritualCategories.map((c,i)=>({...c,id:'sp-'+(i+1)}));
@@ -423,7 +504,62 @@ function renderStats(){
 document.querySelectorAll('[data-stats-period]').forEach(b=>b.onclick=()=>{statsPeriod=b.dataset.statsPeriod;renderStats()});
 $('statsMonth').addEventListener('change',renderStats);
 
+
+function lifeProgress(items){
+ const all=items.flatMap(g=>g.tasks||[]);
+ return all.length?Math.round(all.filter(t=>t.done).length/all.length*100):0;
+}
+function renderLifeGoals(){
+ const system=data.lifeGoalSystem,areas=system.areas;
+ const allSubs=areas.flatMap(a=>a.subgoals),allTasks=allSubs.flatMap(g=>g.tasks||[]);
+ const totalProgress=Math.round(areas.reduce((sum,a)=>sum+(a.subgoals.reduce((p,g)=>p+lifeProgress([g]),0)/Math.max(1,a.subgoals.length)),0)/Math.max(1,areas.length));
+ $('lifeMainTitle').textContent=system.mainTitle;
+ $('lifeMainProgress').style.width=totalProgress+'%';
+ $('lifeMainProgressText').textContent=totalProgress+'% выполнено по действиям';
+ $('lifeAreaCount').textContent=areas.length;
+ $('lifeSubgoalCount').textContent=allSubs.length;
+ $('lifeTaskCount').textContent=allTasks.length;
+ $('lifeAreaNav').innerHTML=areas.map((a,i)=>{const pct=Math.round(a.subgoals.reduce((p,g)=>p+lifeProgress([g]),0)/Math.max(1,a.subgoals.length));return '<button class="life-area-link '+(i===lifeSelectedArea?'active':'')+'" type="button" data-life-area="'+i+'"><span class="life-area-number">'+String(i+1).padStart(2,'0')+'</span><span style="flex:1">'+esc(a.name)+'</span><span class="small">'+pct+'%</span></button>'}).join('');
+ const area=areas[lifeSelectedArea]||areas[0];
+ $('lifeCrumbArea').textContent=area.name;$('lifeAreaTitle').textContent=area.name;
+ const areaPct=Math.round(area.subgoals.reduce((p,g)=>p+lifeProgress([g]),0)/Math.max(1,area.subgoals.length));
+ $('lifeAreaMeta').textContent=area.subgoals.length+' подцелей · '+areaPct+'% выполнено';
+ $('lifeAreaProgress').style.width=areaPct+'%';
+ $('lifeSubgoalList').innerHTML=area.subgoals.map((g,j)=>{
+  const pct=lifeProgress([g]),expanded=lifeExpandedSubgoal===g.id;
+  return '<div class="life-subgoal"><div class="life-subgoal-head" data-life-expand="'+esc(g.id)+'"><span class="muted small">'+(j+1)+'.</span><strong>'+esc(g.name)+'</strong><span class="life-pct">'+pct+'%</span><span class="muted">'+(expanded?'⌄':'›')+'</span></div>'+(expanded?'<div class="life-subgoal-body"><label class="muted small">Название подцели</label><input class="field" data-life-name="'+esc(g.id)+'" value="'+esc(g.name)+'" placeholder="Название подцели"><label class="muted small" style="display:block;margin-top:8px">Описание результата</label><textarea class="note" rows="2" data-life-description="'+esc(g.id)+'" placeholder="Как пойму, что достиг результата?">'+esc(g.description)+'</textarea><label class="muted small" style="display:block;margin-top:8px">Срок выполнения</label><input class="field" type="date" data-life-due="'+esc(g.id)+'" value="'+esc(g.due)+'"><div class="home-card-heading" style="margin-top:14px"><b style="font-size:13px">Конкретные действия</b><span class="muted small">'+(g.tasks.filter(t=>t.done).length)+' из '+g.tasks.length+'</span></div>'+(g.tasks.map((t,k)=>'<div class="life-task-line '+(t.done?'done':'')+'"><input class="check" type="checkbox" data-life-task-check="'+esc(g.id)+'" data-life-task-index="'+k+'" '+(t.done?'checked':'')+'><span>'+esc(t.name)+'</span><button class="goal-task-delete" type="button" data-life-task-delete="'+esc(g.id)+'" data-life-task-index="'+k+'" aria-label="Удалить действие">×</button></div>').join('')||'<div class="life-empty">Пока нет действий. Добавь первое конкретное действие.</div>')+'<div class="life-task-add"><input class="field" data-life-task-input="'+esc(g.id)+'" placeholder="Добавить действие"><button class="primary" type="button" data-life-task-add="'+esc(g.id)+'">Добавить</button></div><div class="life-actions"><button class="secondary" type="button" data-life-subgoal-clear="'+esc(g.id)+'">Очистить действия</button></div></div>':'')+'</div>';
+ }).join('');
+}
+function getLifeSubgoal(id){for(const a of data.lifeGoalSystem.areas){const g=a.subgoals.find(x=>x.id===id);if(g)return g;}return null;}
+$('lifeAreaNav').addEventListener('click',e=>{const b=e.target.closest('[data-life-area]');if(!b)return;lifeSelectedArea=Number(b.dataset.lifeArea);lifeExpandedSubgoal=null;renderLifeGoals()});
+$('lifeSubgoalList').addEventListener('click',async e=>{
+ const expand=e.target.closest('[data-life-expand]');
+ if(expand){const id=expand.dataset.lifeExpand;lifeExpandedSubgoal=lifeExpandedSubgoal===id?null:id;renderLifeGoals();return;}
+ const add=e.target.closest('[data-life-task-add]');
+ if(add){const id=add.dataset.lifeTaskAdd,input=$('lifeSubgoalList').querySelector('[data-life-task-input="'+id+'"]'),name=input.value.trim();if(!name)return;getLifeSubgoal(id).tasks.push({id:'action-'+Date.now(),name,done:false});save();lifeExpandedSubgoal=id;return;}
+ const del=e.target.closest('[data-life-task-delete]');
+ if(del){const g=getLifeSubgoal(del.dataset.lifeTaskDelete);if(g&&await confirmDelete()){g.tasks.splice(Number(del.dataset.lifeTaskIndex),1);save();lifeExpandedSubgoal=g.id;}return;}
+ const clear=e.target.closest('[data-life-subgoal-clear]');
+ if(clear){const g=getLifeSubgoal(clear.dataset.lifeSubgoalClear);if(g&&await confirmDelete()){g.tasks=[];save();lifeExpandedSubgoal=g.id;}return;}
+});
+$('lifeSubgoalList').addEventListener('change',e=>{
+ const check=e.target.closest('[data-life-task-check]');if(check){const g=getLifeSubgoal(check.dataset.lifeTaskCheck);if(g&&g.tasks[Number(check.dataset.lifeTaskIndex)]){g.tasks[Number(check.dataset.lifeTaskIndex)].done=check.checked;save();lifeExpandedSubgoal=g.id;}}
+ const due=e.target.closest('[data-life-due]');if(due){const g=getLifeSubgoal(due.dataset.lifeDue);if(g){g.due=due.value;save();lifeExpandedSubgoal=g.id;}}
+});
+$('lifeSubgoalList').addEventListener('input',e=>{
+ const name=e.target.closest('[data-life-name]');if(name){const g=getLifeSubgoal(name.dataset.lifeName);if(g){g.name=name.value;const nav=$('lifeAreaNav').querySelectorAll('[data-life-area]')[lifeSelectedArea];if(nav)nav.querySelector('span:nth-child(2)').textContent=data.lifeGoalSystem.areas[lifeSelectedArea].name;}}
+ const desc=e.target.closest('[data-life-description]');if(desc){const g=getLifeSubgoal(desc.dataset.lifeDescription);if(g)g.description=desc.value;}
+});
+$('lifeSubgoalList').addEventListener('focusout',e=>{
+ const field=e.target.closest('[data-life-name],[data-life-description]');if(!field)return;
+ const g=getLifeSubgoal(field.dataset.lifeName||field.dataset.lifeDescription);if(g)save();
+});
+$('lifeSubgoalList').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[data-life-task-input]')){const id=e.target.dataset.lifeTaskInput;$('lifeSubgoalList').querySelector('[data-life-task-add="'+id+'"]').click();}});
+$('lifeEditMain').onclick=()=>{const name=prompt('Название главной цели:',data.lifeGoalSystem.mainTitle);if(name&&name.trim()){data.lifeGoalSystem.mainTitle=name.trim();save()}};
+$('lifeEditArea').onclick=()=>{const a=data.lifeGoalSystem.areas[lifeSelectedArea];const name=prompt('Название направления:',a.name);if(name&&name.trim()){a.name=name.trim();save()}};
+
 function render(){
+ renderLifeGoals();
  const prayerNames=['Фаджр','Зухр','Аср','Магриб','Иша'];
  const prayersDone=prayerNames.filter(n=>(data.prayers[today()]||{})[n]).length;
  const tasksForDay=data.tasks[today()]||[];
@@ -554,7 +690,7 @@ $('exportData').onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{ty
 $('importData').onchange=async e=>{try{let f=e.target.files[0];if(!f)return;let d=JSON.parse(await f.text());if(!d.habits||!d.checks)throw 0;if(!confirm('Заменить текущие данные резервной копией?'))return;data={...data,...d};save();alert('Данные восстановлены')}catch(err){alert('Не удалось прочитать файл резервной копии')}};
 function openPage(id){
  document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));
- const extra=['health','books','goals','notes','settings','stats'].includes(id);
+ const extra=['health','books','goals','lifeGoals','notes','settings','stats'].includes(id);
  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',extra?x.hasAttribute('data-more'):x.dataset.page===id));
  $('moreMenu').classList.remove('open');window.scrollTo(0,0);
 }
