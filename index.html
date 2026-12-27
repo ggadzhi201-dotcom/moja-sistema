@@ -303,39 +303,6 @@ nav button.active{ text-shadow:0 1px 2px #075b3b }
 <div class="card"><h2>Мои книги</h2><div class="muted small">Добавляй книги, которые планируешь прочитать, и отмечай прочитанные.</div><input class="field" id="bookTitle" placeholder="Название книги"><input class="field" id="bookAuthor" placeholder="Имя автора" style="margin-top:8px"><button class="primary full" id="addBook" style="margin-top:9px">Добавить книгу</button><div class="section-title">Мой список</div><div id="booksList"></div></div>
 </section>
 
-<section class="page" id="lifeGoals">
- <div class="card life-hero">
-  <div class="muted small">МОЯ СИСТЕМА · ПЛАНИРОВАНИЕ 9 × 9</div>
-  <h2 style="font-size:21px;margin:7px 0" id="lifeMainTitle">Моя главная цель</h2>
-  <div class="muted small">Одна главная цель · 8 направлений · 64 подцели</div>
-  <div class="life-progress"><span id="lifeMainProgress" style="width:0%"></span></div>
-  <div class="row" style="justify-content:space-between;margin-top:8px"><span class="small" id="lifeMainProgressText">0% выполнено</span><button class="life-edit-btn" id="lifeEditMain" type="button">Изменить цель</button></div>
- </div>
- <div class="life-summary">
-  <div class="stat"><b id="lifeAreaCount">8</b><small>Направлений</small></div>
-  <div class="stat"><b id="lifeSubgoalCount">64</b><small>Подцелей</small></div>
-  <div class="stat"><b id="lifeTaskCount">0</b><small>Действий</small></div>
- </div>
- <div class="life-goals-layout">
-  <aside class="life-sidebar">
-   <div class="life-sidebar-title">МОИ НАПРАВЛЕНИЯ</div>
-   <div class="life-sidebar-list" id="lifeAreaNav"></div>
-  </aside>
-  <div class="life-content">
-   <div class="card">
-    <div class="life-crumb">Моя главная цель / <span id="lifeCrumbArea">Здоровье и тело</span></div>
-    <div class="life-area-head"><div style="min-width:0;flex:1"><h2 id="lifeAreaTitle" style="font-size:19px;margin:0 0 5px">Здоровье и тело</h2><div class="muted small" id="lifeAreaMeta">8 подцелей · 0% выполнено</div></div><button class="life-edit-btn" id="lifeEditArea" type="button">Переименовать</button></div>
-    <div class="progress"><span id="lifeAreaProgress" style="width:0%"></span></div>
-   </div>
-   <div class="card">
-    <div class="home-card-heading"><h2>Подцели направления</h2><span class="pill">8 страниц</span></div>
-    <div class="muted small" style="margin-bottom:10px">Нажми на подцель, чтобы раскрыть её страницу, добавить описание, срок и конкретные действия.</div>
-    <div id="lifeSubgoalList"></div>
-   </div>
-  </div>
- </div>
-</section>
-
 <section class="page" id="goals">
 <div class="card"><h2>Мои цели</h2><div class="muted small">Добавь цель, затем составь список конкретных задач. Процент будет рассчитываться автоматически.</div><input class="field" id="goalName" placeholder="Название моей цели"><button class="primary full" id="addGoal" style="margin-top:8px">Добавить цель</button><div id="goalList"></div></div>
 </section>
@@ -374,7 +341,6 @@ nav button.active{ text-shadow:0 1px 2px #075b3b }
 <button data-open-page="stats">▥　Статистика</button>
 <button data-open-page="finance">₽　Финансы</button>
 <button data-open-page="books">▤　Книги</button>
-<button data-open-page="lifeGoals">▦　Система целей 9×9</button>
 <button data-open-page="goals">◎　Список целей</button>
 
 <button data-open-page="settings">⚙　Настройки</button>
@@ -395,40 +361,6 @@ let data={habits:defaults.map((x,i)=>({id:i+1,name:x[0],cat:x[1],color:x[2]})),c
 try{const saved=JSON.parse(localStorage.getItem('my-system-data'));if(saved)data={...data,...saved}}catch(e){}
 if(!Array.isArray(data.goals))data.goals=[];
 
-const lifeAreaNames=['Здоровье и тело','Финансы и капитал','Образование и мышление','Карьера и профессия','Предпринимательство','Вера и духовность','Семья и отношения','Личностное развитие'];
-if(!data.lifeGoalSystem||!Array.isArray(data.lifeGoalSystem.areas)){
- data.lifeGoalSystem={mainTitle:'Моя главная цель',areas:lifeAreaNames.map((name,i)=>({id:'area-'+(i+1),name,subgoals:Array.from({length:8},(_,j)=>({id:'sub-'+(i+1)+'-'+(j+1),name:'Подцель '+(j+1),description:'',due:'',tasks:[]}))}))};
-}
-data.lifeGoalSystem.mainTitle=data.lifeGoalSystem.mainTitle||'Моя главная цель';
-data.lifeGoalSystem.areas=data.lifeGoalSystem.areas.slice(0,8);
-while(data.lifeGoalSystem.areas.length<8){const i=data.lifeGoalSystem.areas.length;data.lifeGoalSystem.areas.push({id:'area-'+(i+1),name:lifeAreaNames[i],subgoals:[]});}
-data.lifeGoalSystem.areas.forEach((a,i)=>{a.id=a.id||'area-'+(i+1);a.name=a.name||lifeAreaNames[i];if(!Array.isArray(a.subgoals))a.subgoals=[];a.subgoals=a.subgoals.slice(0,8);while(a.subgoals.length<8){const j=a.subgoals.length;a.subgoals.push({id:'sub-'+(i+1)+'-'+(j+1),name:'Подцель '+(j+1),description:'',due:'',tasks:[]});}a.subgoals.forEach((g,j)=>{g.id=g.id||'sub-'+(i+1)+'-'+(j+1);g.name=g.name||('Подцель '+(j+1));g.description=g.description||'';g.due=g.due||'';if(!Array.isArray(g.tasks))g.tasks=[];});});
-let lifeSelectedArea=0;
-let lifeExpandedSubgoal=null;
-
-data.goals.forEach(g=>{if(!Array.isArray(g.tasks))g.tasks=[];});
-if(!Array.isArray(data.spiritualCategories)||!data.spiritualCategories.length){
- data.spiritualCategories=defaultSpiritualCategories.map((c,i)=>({...c,id:'sp-'+(i+1)}));
-}
-delete data.spiritualArchive;
-if(!Array.isArray(data.notes))data.notes=[];
-if(!Array.isArray(data.noteFolders))data.noteFolders=[];
-let generalFolder=data.noteFolders.find(f=>f.name&&f.name.toLocaleLowerCase()==='общее');
-if(!generalFolder){generalFolder={id:'folder-general',name:'Общее'};data.noteFolders.unshift(generalFolder);}
-data.notes.forEach(n=>{if(!n.folderId||!data.noteFolders.some(f=>f.id===n.folderId))n.folderId=generalFolder.id;});
-let noteFilter='all';
-if(!Array.isArray(data.books))data.books=[];
-if(!data.dayReviews||typeof data.dayReviews!=='object')data.dayReviews={};
-/* Мягкая миграция старой истории: отметки по названиям категорий переводятся на новые ID. */
-Object.keys(data.spiritual||{}).forEach(date=>{
- const old=data.spiritual[date]||{},converted={};
- Object.entries(old).forEach(([key,value])=>{
-  const cat=data.spiritualCategories.find(c=>c&&typeof c==='object'&&(c.id===key||c.name===key));
-  if(cat)converted[cat.id]=value;
-  else converted[key]=value;
- });
- data.spiritual[date]=converted;
-});
 function confirmDelete(){
  return new Promise(resolve=>{
   const modal=$('deleteConfirm');
@@ -506,61 +438,7 @@ document.querySelectorAll('[data-stats-period]').forEach(b=>b.onclick=()=>{stats
 $('statsMonth').addEventListener('change',renderStats);
 
 
-function lifeProgress(items){
- const all=items.flatMap(g=>g.tasks||[]);
- return all.length?Math.round(all.filter(t=>t.done).length/all.length*100):0;
-}
-function renderLifeGoals(){
- const system=data.lifeGoalSystem,areas=system.areas;
- const allSubs=areas.flatMap(a=>a.subgoals),allTasks=allSubs.flatMap(g=>g.tasks||[]);
- const totalProgress=Math.round(areas.reduce((sum,a)=>sum+(a.subgoals.reduce((p,g)=>p+lifeProgress([g]),0)/Math.max(1,a.subgoals.length)),0)/Math.max(1,areas.length));
- $('lifeMainTitle').textContent=system.mainTitle;
- $('lifeMainProgress').style.width=totalProgress+'%';
- $('lifeMainProgressText').textContent=totalProgress+'% выполнено по действиям';
- $('lifeAreaCount').textContent=areas.length;
- $('lifeSubgoalCount').textContent=allSubs.length;
- $('lifeTaskCount').textContent=allTasks.length;
- $('lifeAreaNav').innerHTML=areas.map((a,i)=>{const pct=Math.round(a.subgoals.reduce((p,g)=>p+lifeProgress([g]),0)/Math.max(1,a.subgoals.length));return '<button class="life-area-link '+(i===lifeSelectedArea?'active':'')+'" type="button" data-life-area="'+i+'"><span class="life-area-number">'+String(i+1).padStart(2,'0')+'</span><span style="flex:1">'+esc(a.name)+'</span><span class="small">'+pct+'%</span></button>'}).join('');
- const area=areas[lifeSelectedArea]||areas[0];
- $('lifeCrumbArea').textContent=area.name;$('lifeAreaTitle').textContent=area.name;
- const areaPct=Math.round(area.subgoals.reduce((p,g)=>p+lifeProgress([g]),0)/Math.max(1,area.subgoals.length));
- $('lifeAreaMeta').textContent=area.subgoals.length+' подцелей · '+areaPct+'% выполнено';
- $('lifeAreaProgress').style.width=areaPct+'%';
- $('lifeSubgoalList').innerHTML=area.subgoals.map((g,j)=>{
-  const pct=lifeProgress([g]),expanded=lifeExpandedSubgoal===g.id;
-  return '<div class="life-subgoal"><div class="life-subgoal-head" data-life-expand="'+esc(g.id)+'"><span class="muted small">'+(j+1)+'.</span><strong>'+esc(g.name)+'</strong><span class="life-pct">'+pct+'%</span><span class="muted">'+(expanded?'⌄':'›')+'</span></div>'+(expanded?'<div class="life-subgoal-body"><label class="muted small">Название подцели</label><input class="field" data-life-name="'+esc(g.id)+'" value="'+esc(g.name)+'" placeholder="Название подцели"><label class="muted small" style="display:block;margin-top:8px">Описание результата</label><textarea class="note" rows="2" data-life-description="'+esc(g.id)+'" placeholder="Как пойму, что достиг результата?">'+esc(g.description)+'</textarea><label class="muted small" style="display:block;margin-top:8px">Срок выполнения</label><input class="field" type="date" data-life-due="'+esc(g.id)+'" value="'+esc(g.due)+'"><div class="home-card-heading" style="margin-top:14px"><b style="font-size:13px">Конкретные действия</b><span class="muted small">'+(g.tasks.filter(t=>t.done).length)+' из '+g.tasks.length+'</span></div>'+(g.tasks.map((t,k)=>'<div class="life-task-line '+(t.done?'done':'')+'"><input class="check" type="checkbox" data-life-task-check="'+esc(g.id)+'" data-life-task-index="'+k+'" '+(t.done?'checked':'')+'><span>'+esc(t.name)+'</span><button class="goal-task-delete" type="button" data-life-task-delete="'+esc(g.id)+'" data-life-task-index="'+k+'" aria-label="Удалить действие">×</button></div>').join('')||'<div class="life-empty">Пока нет действий. Добавь первое конкретное действие.</div>')+'<div class="life-task-add"><input class="field" data-life-task-input="'+esc(g.id)+'" placeholder="Добавить действие"><button class="primary" type="button" data-life-task-add="'+esc(g.id)+'">Добавить</button></div><div class="life-actions"><button class="secondary" type="button" data-life-subgoal-clear="'+esc(g.id)+'">Очистить действия</button></div></div>':'')+'</div>';
- }).join('');
-}
-function getLifeSubgoal(id){for(const a of data.lifeGoalSystem.areas){const g=a.subgoals.find(x=>x.id===id);if(g)return g;}return null;}
-$('lifeAreaNav').addEventListener('click',e=>{const b=e.target.closest('[data-life-area]');if(!b)return;lifeSelectedArea=Number(b.dataset.lifeArea);lifeExpandedSubgoal=null;renderLifeGoals()});
-$('lifeSubgoalList').addEventListener('click',async e=>{
- const expand=e.target.closest('[data-life-expand]');
- if(expand){const id=expand.dataset.lifeExpand;lifeExpandedSubgoal=lifeExpandedSubgoal===id?null:id;renderLifeGoals();return;}
- const add=e.target.closest('[data-life-task-add]');
- if(add){const id=add.dataset.lifeTaskAdd,input=$('lifeSubgoalList').querySelector('[data-life-task-input="'+id+'"]'),name=input.value.trim();if(!name)return;getLifeSubgoal(id).tasks.push({id:'action-'+Date.now(),name,done:false});save();lifeExpandedSubgoal=id;return;}
- const del=e.target.closest('[data-life-task-delete]');
- if(del){const g=getLifeSubgoal(del.dataset.lifeTaskDelete);if(g&&await confirmDelete()){g.tasks.splice(Number(del.dataset.lifeTaskIndex),1);save();lifeExpandedSubgoal=g.id;}return;}
- const clear=e.target.closest('[data-life-subgoal-clear]');
- if(clear){const g=getLifeSubgoal(clear.dataset.lifeSubgoalClear);if(g&&await confirmDelete()){g.tasks=[];save();lifeExpandedSubgoal=g.id;}return;}
-});
-$('lifeSubgoalList').addEventListener('change',e=>{
- const check=e.target.closest('[data-life-task-check]');if(check){const g=getLifeSubgoal(check.dataset.lifeTaskCheck);if(g&&g.tasks[Number(check.dataset.lifeTaskIndex)]){g.tasks[Number(check.dataset.lifeTaskIndex)].done=check.checked;save();lifeExpandedSubgoal=g.id;}}
- const due=e.target.closest('[data-life-due]');if(due){const g=getLifeSubgoal(due.dataset.lifeDue);if(g){g.due=due.value;save();lifeExpandedSubgoal=g.id;}}
-});
-$('lifeSubgoalList').addEventListener('input',e=>{
- const name=e.target.closest('[data-life-name]');if(name){const g=getLifeSubgoal(name.dataset.lifeName);if(g){g.name=name.value;const nav=$('lifeAreaNav').querySelectorAll('[data-life-area]')[lifeSelectedArea];if(nav)nav.querySelector('span:nth-child(2)').textContent=data.lifeGoalSystem.areas[lifeSelectedArea].name;}}
- const desc=e.target.closest('[data-life-description]');if(desc){const g=getLifeSubgoal(desc.dataset.lifeDescription);if(g)g.description=desc.value;}
-});
-$('lifeSubgoalList').addEventListener('focusout',e=>{
- const field=e.target.closest('[data-life-name],[data-life-description]');if(!field)return;
- const g=getLifeSubgoal(field.dataset.lifeName||field.dataset.lifeDescription);if(g)save();
-});
-$('lifeSubgoalList').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[data-life-task-input]')){const id=e.target.dataset.lifeTaskInput;$('lifeSubgoalList').querySelector('[data-life-task-add="'+id+'"]').click();}});
-$('lifeEditMain').onclick=()=>{const name=prompt('Название главной цели:',data.lifeGoalSystem.mainTitle);if(name&&name.trim()){data.lifeGoalSystem.mainTitle=name.trim();save()}};
-$('lifeEditArea').onclick=()=>{const a=data.lifeGoalSystem.areas[lifeSelectedArea];const name=prompt('Название направления:',a.name);if(name&&name.trim()){a.name=name.trim();save()}};
-
 function render(){
- renderLifeGoals();
  const prayerNames=['Фаджр','Зухр','Аср','Магриб','Иша'];
  const prayersDone=prayerNames.filter(n=>(data.prayers[today()]||{})[n]).length;
  const tasksForDay=data.tasks[today()]||[];
@@ -691,7 +569,7 @@ $('exportData').onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{ty
 $('importData').onchange=async e=>{try{let f=e.target.files[0];if(!f)return;let d=JSON.parse(await f.text());if(!d.habits||!d.checks)throw 0;if(!confirm('Заменить текущие данные резервной копией?'))return;data={...data,...d};save();alert('Данные восстановлены')}catch(err){alert('Не удалось прочитать файл резервной копии')}};
 function openPage(id){
  document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));
- const extra=['health','books','goals','lifeGoals','notes','settings','stats'].includes(id);
+ const extra=['health','books','goals','notes','settings','stats'].includes(id);
  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',extra?x.hasAttribute('data-more'):x.dataset.page===id));
  $('moreMenu').classList.remove('open');window.scrollTo(0,0);
 }
